@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.black-formatter",
+    "qwtel.sqlite-viewer",
+    "humao.rest-client"
+  ]
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ app_name }} — Editor</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/editor.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="editor-shell" data-note-id="{{ note_id or '' }}">
+
+  <header class="editor-topbar">
+    <a href="/" class="icon-btn" id="backBtn" title="Back to all notes" aria-label="Back">←</a>
+
+    <div class="editor-topbar-center">
+      <select id="folderSelect" class="select-control subtle">
+        <option value="">No folder</option>
+      </select>
+      <span class="save-indicator" id="saveIndicator">Saved</span>
+    </div>
+
+    <div class="editor-topbar-actions">
+      <button class="icon-btn" id="favoriteBtn" title="Toggle favorite" aria-label="Toggle favorite">☆</button>
+      <button class="icon-btn" id="pinBtn" title="Pin note" aria-label="Pin note">📌</button>
+      <button class="icon-btn" id="previewToggleBtn" title="Toggle markdown preview" aria-label="Toggle preview">◱</button>
+      <button class="icon-btn" id="historyBtn" title="Version history" aria-label="Version history">🕘</button>
+      <div class="menu-wrapper">
+        <button class="icon-btn" id="moreMenuBtn" title="More actions" aria-label="More actions">⋯</button>
+        <div class="dropdown-menu" id="moreMenu" hidden>
+          <button data-action="duplicate">Duplicate note</button>
+          <button data-action="archive">Archive note</button>
+          <button data-action="delete" class="danger">Move to trash</button>
+        </div>
+      </div>
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+
+  <div class="editor-body">
+    <div class="editor-column">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled Note" maxlength="500">
+
+      <div class="tag-input-row" id="tagRow">
+        <div class="tag-chips" id="tagChips"></div>
+        <input type="text" id="tagInput" class="tag-input" placeholder="Add tag + Enter">
+      </div>
+
+      <div class="content-area">
+        <textarea id="contentTextarea" class="content-textarea" placeholder="Start writing… Markdown supported." spellcheck="true"></textarea>
+        <div id="markdownPreview" class="markdown-preview" hidden></div>
+      </div>
+
+      <div class="editor-statusbar">
+        <span id="wordCount">0 words</span>
+        <span class="dot">·</span>
+        <span id="charCount">0 characters</span>
+        <span class="dot">·</span>
+        <span id="lastUpdated">—</span>
+      </div>
+    </div>
+
+    <!-- AI Assistant panel -->
+    <aside class="ai-panel" id="aiPanel">
+      <div class="ai-panel-header">
+        <h3>✨ AI Assistant</h3>
+        <span class="ai-panel-hint muted" id="aiConfigHint"></span>
+      </div>
+
+      <div class="ai-action-grid">
+        <button class="ai-action-btn" data-action="summarize">Summarize</button>
+        <button class="ai-action-btn" data-action="improve_writing">Improve writing</button>
+        <button class="ai-action-btn" data-action="fix_grammar">Fix grammar</button>
+        <button class="ai-action-btn" data-action="rewrite">Rewrite</button>
+        <button class="ai-action-btn" data-action="expand">Expand</button>
+        <button class="ai-action-btn" data-action="shorten">Shorten</button>
+        <button class="ai-action-btn" data-action="translate">Translate</button>
+        <button class="ai-action-btn" data-action="action_items">Action items</button>
+        <button class="ai-action-btn" data-action="key_points">Key points</button>
+        <button class="ai-action-btn" data-action="meeting_notes">Meeting notes</button>
+        <button class="ai-action-btn" data-action="study_notes">Study notes</button>
+        <button class="ai-action-btn" data-action="flashcards">Flashcards</button>
+        <button class="ai-action-btn" data-action="quiz">Quiz</button>
+      </div>
+
+      <div class="ai-options" id="aiTranslateOptions" hidden>
+        <label for="targetLanguageInput">Target language</label>
+        <input type="text" id="targetLanguageInput" placeholder="e.g. French, Japanese, Spanish">
+      </div>
+
+      <div class="ai-result" id="aiResult" hidden>
+        <div class="ai-result-header">
+          <span id="aiResultTitle">Result</span>
+          <button class="icon-btn small" id="aiResultClose" aria-label="Close">✕</button>
+        </div>
+        <div class="ai-result-body" id="aiResultBody"></div>
+        <div class="ai-result-actions" id="aiResultActions" hidden>
+          <button class="btn btn-primary btn-sm" id="aiApplyBtn">Apply to note</button>
+          <button class="btn btn-ghost btn-sm" id="aiCopyBtn">Copy</button>
+        </div>
+      </div>
+
+      <div class="ai-loading" id="aiLoading" hidden>
+        <div class="spinner"></div>
+        <span id="aiLoadingLabel">Thinking…</span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- History drawer -->
+<div class="modal-backdrop" id="historyBackdrop" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true">
+    <h3>Version history</h3>
+    <div class="history-list" id="historyList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="historyCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+<script src="/static/js/theme.js"></script>
+<script src="/static/js/editor.js"></script>
+</body>
+</html>
