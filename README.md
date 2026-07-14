@@ -1,6 +1,6 @@
 # AI Notes App
 
-A modern, AI-powered notes application — a lightweight Notion/Apple Notes
+A modern, AI-powered notes application - a lightweight Notion/Apple Notes
 alternative with a built-in writing assistant. Built with **FastAPI**,
 **SQLAlchemy 2.x**, **Alembic**, and the **OpenAI Responses API**, on top of
 a vanilla HTML/CSS/JavaScript frontend (no build step required).
@@ -43,7 +43,7 @@ recorded in a revision history you can browse and roll back to.
 On top of that, a dedicated **AI Assistant panel** in the editor can
 summarize a note, improve its writing, fix grammar, rewrite/expand/shorten
 it, translate it, or transform it into action items, key points, meeting
-notes, study notes, flashcards, or a quiz — all backed by the OpenAI
+notes, study notes, flashcards, or a quiz - all backed by the OpenAI
 Responses API with structured JSON output where it matters.
 
 ## Features
@@ -94,13 +94,13 @@ Responses API with structured JSON output where it matters.
 
 **Backend**
 - Python 3.12+
-- FastAPI — web framework
-- SQLAlchemy 2.x — ORM
-- Alembic — database migrations
+- FastAPI - web framework
+- SQLAlchemy 2.x - ORM
+- Alembic - database migrations
 - SQLite (default) / PostgreSQL (production-ready)
-- Pydantic v2 — validation & settings
-- OpenAI Python SDK — Responses API
-- python-dotenv — environment configuration
+- Pydantic v2 - validation & settings
+- OpenAI Python SDK - Responses API
+- python-dotenv - environment configuration
 
 **Frontend**
 - HTML5, CSS3 (hand-written design system, no framework)
@@ -126,31 +126,31 @@ Repository (crud.py)
 ORM Models (models.py)  ──►  Database (SQLite / PostgreSQL)
 ```
 
-- **Repository pattern (`crud.py`)** — every database operation (create a
+- **Repository pattern (`crud.py`)** - every database operation (create a
   note, search notes, toggle a favorite, …) is a small, single-purpose
   function that takes a `Session` and returns ORM objects. Routers and
   services never write raw queries themselves.
-- **Service layer (`services/`)** — `note_service.py`, `search_service.py`,
+- **Service layer (`services/`)** - `note_service.py`, `search_service.py`,
   `database_service.py`, and `ai_service.py` hold logic that's more than a
   single query: applying an AI result back onto a note (with a history
   entry), assembling a paginated search response, checking DB connectivity,
   or talking to OpenAI.
-- **ORM & relationships** — `models.py` defines `Folder`, `Note`, `Tag`,
-  `Favorite`, and `History`, with `Folder 1→N Note`, `Note M→N Tag`,
-  `Note 1→N History`, and `Note 1→0..1 Favorite`.
-- **Indexes** — on `notes.title`, `notes.status`, `notes.folder_id`,
+- **ORM & relationships** - `models.py` defines `Folder`, `Note`, `Tag`,
+  `Favorite`, and `History`, with `Folder 1->N Note`, `Note M->N Tag`,
+  `Note 1->N History`, and `Note 1->0..1 Favorite`.
+- **Indexes** - on `notes.title`, `notes.status`, `notes.folder_id`,
   `notes.updated_at`, `notes.is_pinned`, `tags.name`, `favorites.note_id`,
-  `history.note_id`, `history.created_at`, and `folders.position` — chosen
+  `history.note_id`, `history.created_at`, and `folders.position` - chosen
   to match the actual query patterns in `crud.py` (search, sort, filter).
-- **Migrations (Alembic)** — the schema is defined once as SQLAlchemy
+- **Migrations (Alembic)** - the schema is defined once as SQLAlchemy
   models and expressed as versioned migration scripts under
   `alembic/versions/`, so both SQLite and PostgreSQL are provisioned the
   same way.
-- **REST API** — one `APIRouter` per resource (`notes`, `folders`,
+- **REST API** - one `APIRouter` per resource (`notes`, `folders`,
   `search`, `ai`, `health`), each returning Pydantic schemas so responses
   are validated and documented automatically via FastAPI's OpenAPI
   generation.
-- **Prompt engineering & the Responses API** — `services/ai_service.py`
+- **Prompt engineering & the Responses API** - `services/ai_service.py`
   defines a dedicated system prompt (`instructions`) per AI action, uses
   `text={"format": {"type": "json_schema", ...}}` for actions that must
   return structured data (flashcards, quiz, action items, …), demonstrates
@@ -170,42 +170,42 @@ ai-notes-app/
 ├── requirements.txt
 ├── .env.example
 ├── alembic.ini
-├── main.py                 # FastAPI app: middleware, routers, templates
-├── config.py                # Pydantic Settings (env-driven configuration)
-├── database.py               # Engine, session factory, Base, get_db
-├── models.py                  # SQLAlchemy ORM models
-├── schemas.py                   # Pydantic request/response schemas
-├── crud.py                       # Repository pattern: all DB queries
-├── dependencies.py                # FastAPI dependencies (404s, rate limit)
-├── logging_config.py               # Structured logging setup
+├── main.py # FastAPI app: middleware, routers, templates
+├── config.py # Pydantic Settings (env-driven configuration)
+├── database.py # Engine, session factory, Base, get_db
+├── models.py # SQLAlchemy ORM models
+├── schemas.py # Pydantic request/response schemas
+├── crud.py # Repository pattern: all DB queries
+├── dependencies.py # FastAPI dependencies (404s, rate limit)
+├── logging_config.py # Structured logging setup
 │
 ├── routers/
-│   ├── notes.py             # /api/notes  – CRUD, duplicate/archive/favorite
-│   ├── folders.py           # /api/folders – CRUD
-│   ├── search.py            # /api/search  – full-text search, tags
-│   ├── ai.py                # /api/ai      – generate & stream
-│   └── health.py            # /api/health  – health check
+│   ├── notes.py # /api/notes  – CRUD, duplicate/archive/favorite
+│   ├── folders.py # /api/folders – CRUD
+│   ├── search.py # /api/search  – full-text search, tags
+│   ├── ai.py # /api/ai      – generate & stream
+│   └── health.py # /api/health  – health check
 │
 ├── services/
-│   ├── ai_service.py        # OpenAI Responses API integration
-│   ├── note_service.py      # Note business logic
-│   ├── search_service.py    # Search orchestration
-│   └── database_service.py  # Connectivity checks, stats
+│   ├── ai_service.py # OpenAI Responses API integration
+│   ├── note_service.py # Note business logic
+│   ├── search_service.py # Search orchestration
+│   └── database_service.py # Connectivity checks, stats
 │
 ├── templates/
-│   ├── index.html           # Dashboard
-│   ├── editor.html          # Note editor + AI panel
-│   └── settings.html        # Settings / status / stats
+│   ├── index.html # Dashboard
+│   ├── editor.html # Note editor + AI panel
+│   └── settings.html # Settings / status / stats
 │
 ├── static/
 │   ├── css/
-│   │   ├── style.css        # Design system + dashboard
-│   │   └── editor.css       # Editor + AI panel
+│   │   ├── style.css # Design system + dashboard
+│   │   └── editor.css # Editor + AI panel
 │   └── js/
-│       ├── app.js           # Dashboard logic
-│       ├── editor.js        # Editor + AI assistant logic
-│       ├── search.js        # Shared API client, toasts, markdown renderer
-│       └── theme.js         # Light/dark theme handling
+│       ├── app.js # Dashboard logic
+│       ├── editor.js # Editor + AI assistant logic
+│       ├── search.js # Shared API client, toasts, markdown renderer
+│       └── theme.js # Light/dark theme handling
 │
 ├── alembic/
 │   ├── env.py
@@ -244,11 +244,11 @@ ai-notes-app/
 
 ### Relationships
 
-- `Folder` **1 → N** `Note` (a note's `folder_id` is nullable; deleting a
+- `Folder` **1 -> N** `Note` (a note's `folder_id` is nullable; deleting a
   folder sets its notes' `folder_id` to `NULL` rather than deleting them)
-- `Note` **M → N** `Tag` (through the `note_tags` association table)
-- `Note` **1 → N** `History` (cascade-deleted with the note)
-- `Note` **1 → 0..1** `Favorite` (cascade-deleted with the note)
+- `Note` **M -> N** `Tag` (through the `note_tags` association table)
+- `Note` **1 -> N** `History` (cascade-deleted with the note)
+- `Note` **1 -> 0..1** `Favorite` (cascade-deleted with the note)
 
 ### ER Diagram
 
@@ -323,12 +323,12 @@ def create_note(db: Session, payload: schemas.NoteCreate) -> models.Note:
 ```
 
 Every write that changes `title` or `content` writes a `History` row, so
-undo/version-browsing is "free" — it's just another `SELECT` on the
+undo/version-browsing is "free" - it's just another `SELECT` on the
 `history` table.
 
 ### SQLite Guide
 
-SQLite is the zero-config default — perfect for local development and
+SQLite is the zero-config default - perfect for local development and
 small deployments.
 
 ```bash
@@ -342,7 +342,7 @@ enforced and concurrent reads don't block writes.
 
 ### PostgreSQL Guide
 
-For production, point `DATABASE_URL` at a PostgreSQL database — no code
+For production, point `DATABASE_URL` at a PostgreSQL database - no code
 changes are required:
 
 ```bash
@@ -412,9 +412,9 @@ python3 --version
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
 2. Install the **Python** extension (Microsoft).
-3. Open the `ai-notes-app` folder: `File → Open Folder…`.
+3. Open the `ai-notes-app` folder: `File -> Open Folder…`.
 4. Once the virtual environment is created (next section), select it as
-   your interpreter: `Ctrl/Cmd+Shift+P → Python: Select Interpreter → .venv`.
+   your interpreter: `Ctrl/Cmd+Shift+P -> Python: Select Interpreter -> .venv`.
 5. (Optional) Install the **SQLite Viewer** extension to browse `notes.db`
    directly inside VS Code.
 
@@ -448,7 +448,7 @@ Then open `.env` and set at minimum:
 OPENAI_API_KEY=sk-...your-key...
 ```
 
-The app runs perfectly well **without** an OpenAI key — every note-taking
+The app runs perfectly well **without** an OpenAI key - every note-taking
 feature works, and AI endpoints simply return `503 Service Unavailable`
 with a clear message until a key is configured.
 
@@ -463,7 +463,7 @@ uvicorn main:app --reload
 Then open **http://127.0.0.1:8000** in your browser. The interactive API
 docs are at **http://127.0.0.1:8000/docs**.
 
-On first run against SQLite, tables are created automatically — there's
+On first run against SQLite, tables are created automatically - there's
 nothing else to do. To run against PostgreSQL, see the next section.
 
 ## Running Migrations
@@ -483,7 +483,7 @@ recommended path once you start tracking schema changes.
 
 1. Update `DATABASE_URL` in `.env` to your PostgreSQL connection string.
 2. Run `alembic upgrade head` to create the schema.
-3. Start the app as usual — `database.py` detects the `postgresql+psycopg2`
+3. Start the app as usual - `database.py` detects the `postgresql+psycopg2`
    prefix and configures a connection pool automatically.
 
 ---
@@ -524,7 +524,7 @@ curl -X POST http://127.0.0.1:8000/api/ai/generate \
 
 ### Example Responses
 
-**`POST /api/notes` → `201 Created`**
+**`POST /api/notes` -> `201 Created`**
 
 ```json
 {
@@ -546,7 +546,7 @@ curl -X POST http://127.0.0.1:8000/api/ai/generate \
 }
 ```
 
-**`POST /api/ai/generate` (action=`flashcards`) → `200 OK`**
+**`POST /api/ai/generate` (action=`flashcards`) -> `200 OK`**
 
 ```json
 {
