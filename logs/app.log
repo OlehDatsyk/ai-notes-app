@@ -1,0 +1,3 @@
+2026-07-22 19:56:13 | INFO     | app.main             | Starting AI Notes App (env=development, debug=True)
+2026-07-22 19:56:13 | INFO     | app.main             | SQLite tables ensured via init_db().
+2026-07-22 19:56:13 | WARNING  | app.main             | OPENAI_API_KEY is not configured - AI endpoints will return 503 until it is set.

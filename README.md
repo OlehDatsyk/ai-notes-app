@@ -14,22 +14,42 @@ a vanilla HTML/CSS/JavaScript frontend (no build step required).
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Technology Stack](#technology-stack)
-4. [Architecture](#architecture)
-5. [Folder Structure](#folder-structure)
-6. [Database Design](#database-design)
-7. [Installation Guide](#installation-guide)
-8. [Running the Application](#running-the-application)
-9. [Running Migrations](#running-migrations)
-10. [API Documentation](#api-documentation)
-11. [Screenshots](#screenshots)
-12. [Troubleshooting](#troubleshooting)
-13. [Future Improvements](#future-improvements)
-14. [Deployment Guide](#deployment-guide)
-15. [Contributing](#contributing)
-16. [License](#license)
+- [AI Notes App](#ai-notes-app)
+  - [Table of Contents](#table-of-contents)
+  - [Project Overview](#project-overview)
+  - [Features](#features)
+  - [Technology Stack](#technology-stack)
+  - [Architecture](#architecture)
+  - [Folder Structure](#folder-structure)
+  - [Database Design](#database-design)
+    - [Entities](#entities)
+    - [Relationships](#relationships)
+    - [ER Diagram](#er-diagram)
+    - [CRUD Explanation](#crud-explanation)
+    - [SQLite Guide](#sqlite-guide)
+    - [PostgreSQL Guide](#postgresql-guide)
+    - [SQLAlchemy Guide](#sqlalchemy-guide)
+    - [Alembic Guide](#alembic-guide)
+  - [Installation Guide](#installation-guide)
+    - [Python Installation](#python-installation)
+    - [Visual Studio Code Setup](#visual-studio-code-setup)
+    - [Creating a Virtual Environment](#creating-a-virtual-environment)
+    - [Installing Dependencies](#installing-dependencies)
+    - [Setting up the .env file](#setting-up-the-env-file)
+  - [Running the Application](#running-the-application)
+  - [Running Migrations](#running-migrations)
+    - [Using SQLite](#using-sqlite)
+    - [Switching to PostgreSQL](#switching-to-postgresql)
+  - [API Documentation](#api-documentation)
+    - [Swagger](#swagger)
+    - [Example Requests](#example-requests)
+    - [Example Responses](#example-responses)
+  - [Screenshots](#screenshots)
+  - [Troubleshooting](#troubleshooting)
+  - [Future Improvements](#future-improvements)
+  - [Deployment Guide](#deployment-guide)
+  - [Contributing](#contributing)
+  - [License](#license)
 
 ---
 
@@ -180,11 +200,11 @@ ai-notes-app/
 ├── logging_config.py # Structured logging setup
 │
 ├── routers/
-│   ├── notes.py # /api/notes  – CRUD, duplicate/archive/favorite
-│   ├── folders.py # /api/folders – CRUD
-│   ├── search.py # /api/search  – full-text search, tags
-│   ├── ai.py # /api/ai      – generate & stream
-│   └── health.py # /api/health  – health check
+│   ├── notes.py # /api/notes  - CRUD, duplicate/archive/favorite
+│   ├── folders.py # /api/folders - CRUD
+│   ├── search.py # /api/search  - full-text search, tags
+│   ├── ai.py # /api/ai      - generate & stream
+│   └── health.py # /api/health  - health check
 │
 ├── services/
 │   ├── ai_service.py # OpenAI Responses API integration
@@ -235,12 +255,12 @@ ai-notes-app/
 ### Entities
 
 | Model      | Purpose                                                        |
-|------------|------------------------------------------------------------------|
-| `Folder`   | Organizational container for notes                              |
-| `Note`     | The core entity: title, content, status, word/char counts        |
-| `Tag`      | Free-form label, many-to-many with `Note`                        |
-| `Favorite` | Explicit favorite marker with its own `favorited_at` timestamp   |
-| `History`  | Append-only revision snapshot for a note (undo / audit trail)    |
+| ---------- | -------------------------------------------------------------- |
+| `Folder`   | Organizational container for notes                             |
+| `Note`     | The core entity: title, content, status, word/char counts      |
+| `Tag`      | Free-form label, many-to-many with `Note`                      |
+| `Favorite` | Explicit favorite marker with its own `favorited_at` timestamp |
+| `History`  | Append-only revision snapshot for a note (undo / audit trail)  |
 
 ### Relationships
 
@@ -425,8 +445,8 @@ python3 --version
 python3 -m venv .venv
 
 # activate it
-source .venv/bin/activate        # macOS / Linux
-.venv\Scripts\activate           # Windows (cmd/PowerShell)
+source .venv/bin/activate # macOS / Linux
+.venv\Scripts\activate # Windows (cmd/PowerShell)
 ```
 
 ### Installing Dependencies
@@ -576,15 +596,15 @@ curl -X POST http://127.0.0.1:8000/api/ai/generate \
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `OPENAI_API_KEY is not configured` on every AI action | `.env` missing or key not set | Copy `.env.example` to `.env` and set `OPENAI_API_KEY` |
-| `ModuleNotFoundError` on startup | Virtual environment not activated, or deps not installed | `source .venv/bin/activate && pip install -r requirements.txt` |
-| `sqlite3.OperationalError: database is locked` | Multiple processes writing to SQLite concurrently | Use PostgreSQL for multi-worker/production deployments |
-| `429 Too Many Requests` from `/api/ai/*` | The built-in rate limiter tripped | Wait a minute, or raise `RATE_LIMIT_PER_MINUTE` in `.env` |
-| CORS errors calling the API from another origin | Origin not in `CORS_ORIGINS` | Add it (comma-separated) to `.env` |
-| Alembic can't find `config`/`models` | Run alembic commands **from the project root** | `cd ai-notes-app && alembic upgrade head` |
-| Port 8000 already in use | Another process is bound to it | `uvicorn main:app --reload --port 8001` |
+| Symptom                                               | Likely cause                                             | Fix                                                            |
+| ----------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `OPENAI_API_KEY is not configured` on every AI action | `.env` missing or key not set                            | Copy `.env.example` to `.env` and set `OPENAI_API_KEY`         |
+| `ModuleNotFoundError` on startup                      | Virtual environment not activated, or deps not installed | `source .venv/bin/activate && pip install -r requirements.txt` |
+| `sqlite3.OperationalError: database is locked`        | Multiple processes writing to SQLite concurrently        | Use PostgreSQL for multi-worker/production deployments         |
+| `429 Too Many Requests` from `/api/ai/*`              | The built-in rate limiter tripped                        | Wait a minute, or raise `RATE_LIMIT_PER_MINUTE` in `.env`      |
+| CORS errors calling the API from another origin       | Origin not in `CORS_ORIGINS`                             | Add it (comma-separated) to `.env`                             |
+| Alembic can't find `config`/`models`                  | Run alembic commands **from the project root**           | `cd ai-notes-app && alembic upgrade head`                      |
+| Port 8000 already in use                              | Another process is bound to it                           | `uvicorn main:app --reload --port 8001`                        |
 
 ---
 
