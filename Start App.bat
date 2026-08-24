@@ -9,9 +9,9 @@ setlocal enabledelayedexpansion
 title AI Notes App - Launcher
 cd /d "%~dp0"
 
-echo ============================================================
-echo   AI Notes App - Windows Launcher
-echo ============================================================
+echo =============================================================
+echo   AI Notes App - Windows Launcher (Was made by Oleh Datsyk)
+echo =============================================================
 echo.
 
 REM ------------------------------------------------------------

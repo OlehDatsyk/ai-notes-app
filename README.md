@@ -147,7 +147,7 @@ ORM Models (models.py)  ──►  Database (SQLite / PostgreSQL)
 ```
 
 - **Repository pattern (`crud.py`)** - every database operation (create a
-  note, search notes, toggle a favorite, …) is a small, single-purpose
+  note, search notes, toggle a favorite, ...) is a small, single-purpose
   function that takes a `Session` and returns ORM objects. Routers and
   services never write raw queries themselves.
 - **Service layer (`services/`)** - `note_service.py`, `search_service.py`,
@@ -173,7 +173,7 @@ ORM Models (models.py)  ──►  Database (SQLite / PostgreSQL)
 - **Prompt engineering & the Responses API** - `services/ai_service.py`
   defines a dedicated system prompt (`instructions`) per AI action, uses
   `text={"format": {"type": "json_schema", ...}}` for actions that must
-  return structured data (flashcards, quiz, action items, …), demonstrates
+  return structured data (flashcards, quiz, action items, ...), demonstrates
   **streaming** via `client.responses.stream(...)` for free-text actions,
   and demonstrates **function calling** with a `get_word_count` tool the
   model can invoke mid-response.
@@ -432,7 +432,7 @@ python3 --version
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
 2. Install the **Python** extension (Microsoft).
-3. Open the `ai-notes-app` folder: `File -> Open Folder…`.
+3. Open the `ai-notes-app` folder: `File -> Open Folder...`.
 4. Once the virtual environment is created (next section), select it as
    your interpreter: `Ctrl/Cmd+Shift+P -> Python: Select Interpreter -> .venv`.
 5. (Optional) Install the **SQLite Viewer** extension to browse `notes.db`

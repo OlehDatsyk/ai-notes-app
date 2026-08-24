@@ -1,104 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="light">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ app_name }} — Settings</title>
-<link rel="stylesheet" href="/static/css/style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-</head>
-<body>
-<div class="settings-shell">
-  <header class="editor-topbar">
-    <a href="/" class="icon-btn" title="Back to all notes" aria-label="Back">←</a>
-    <h2 class="settings-title">Settings</h2>
-    <button class="icon-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }} - Settings</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="settings-shell">
+      <header class="editor-topbar">
+        <a href="/" class="icon-btn" title="Back to all notes" aria-label="Back"
+          ><-</a
+        >
+        <h2 class="settings-title">Settings</h2>
+        <button
+          class="icon-btn"
+          id="themeToggleBtn"
+          title="Toggle dark mode"
+          aria-label="Toggle dark mode"
+        >
+          ◐
+        </button>
+      </header>
 
-  <div class="settings-content">
-    <section class="settings-card">
-      <h3>Appearance</h3>
-      <div class="settings-row">
-        <label for="themeSelect">Theme</label>
-        <select id="themeSelect" class="select-control">
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-          <option value="system">Match system</option>
-        </select>
+      <div class="settings-content">
+        <section class="settings-card">
+          <h3>Appearance</h3>
+          <div class="settings-row">
+            <label for="themeSelect">Theme</label>
+            <select id="themeSelect" class="select-control">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match system</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h3>System status</h3>
+          <div id="statusList" class="status-list">
+            <div class="status-row">
+              <span>API</span
+              ><span class="status-pill" id="statusApi">checking...</span>
+            </div>
+            <div class="status-row">
+              <span>Database</span
+              ><span class="status-pill" id="statusDb">checking...</span>
+            </div>
+            <div class="status-row">
+              <span>AI (OpenAI)</span
+              ><span class="status-pill" id="statusAi">checking...</span>
+            </div>
+            <div class="status-row">
+              <span>Version</span><span id="statusVersion">-</span>
+            </div>
+            <div class="status-row">
+              <span>Environment</span><span id="statusEnv">-</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h3>Your notes at a glance</h3>
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-tile">
+              <span class="stat-value" id="statTotal">-</span
+              ><span class="stat-label">Total notes</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statActive">-</span
+              ><span class="stat-label">Active</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statArchived">-</span
+              ><span class="stat-label">Archived</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statTrash">-</span
+              ><span class="stat-label">In trash</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statFolders">-</span
+              ><span class="stat-label">Folders</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statTags">-</span
+              ><span class="stat-label">Tags</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h3>Keyboard shortcuts</h3>
+          <div class="shortcut-list">
+            <div class="shortcut-row">
+              <kbd>Ctrl/Cmd</kbd> + <kbd>N</kbd><span>New note</span>
+            </div>
+            <div class="shortcut-row">
+              <kbd>Ctrl/Cmd</kbd> + <kbd>S</kbd><span>Save note</span>
+            </div>
+            <div class="shortcut-row">
+              <kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd><span>Focus search</span>
+            </div>
+            <div class="shortcut-row">
+              <kbd>Ctrl/Cmd</kbd> + <kbd>B</kbd
+              ><span>Toggle markdown preview</span>
+            </div>
+            <div class="shortcut-row">
+              <kbd>Esc</kbd><span>Close dialogs / panels</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h3>About</h3>
+          <p class="muted">
+            {{ app_name }} is a lightweight, AI-powered notes application built
+            with FastAPI, SQLAlchemy, and the OpenAI Responses API. Your notes
+            are stored locally in a SQLite database by default, or in PostgreSQL
+            when configured. See the README for full documentation.
+          </p>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <section class="settings-card">
-      <h3>System status</h3>
-      <div id="statusList" class="status-list">
-        <div class="status-row"><span>API</span><span class="status-pill" id="statusApi">checking…</span></div>
-        <div class="status-row"><span>Database</span><span class="status-pill" id="statusDb">checking…</span></div>
-        <div class="status-row"><span>AI (OpenAI)</span><span class="status-pill" id="statusAi">checking…</span></div>
-        <div class="status-row"><span>Version</span><span id="statusVersion">—</span></div>
-        <div class="status-row"><span>Environment</span><span id="statusEnv">—</span></div>
-      </div>
-    </section>
+    <script src="/static/js/theme.js"></script>
+    <script>
+      (async function () {
+        try {
+          const res = await fetch("/api/health");
+          const data = await res.json();
+          document.getElementById("statusApi").textContent = "online";
+          document.getElementById("statusApi").classList.add("ok");
+          document.getElementById("statusDb").textContent = data.database
+            ? "connected"
+            : "unreachable";
+          document
+            .getElementById("statusDb")
+            .classList.add(data.database ? "ok" : "error");
+          document.getElementById("statusAi").textContent = data.ai_configured
+            ? "configured"
+            : "not configured";
+          document
+            .getElementById("statusAi")
+            .classList.add(data.ai_configured ? "ok" : "warn");
+          document.getElementById("statusVersion").textContent = data.version;
+          document.getElementById("statusEnv").textContent = data.environment;
+        } catch (e) {
+          document.getElementById("statusApi").textContent = "offline";
+          document.getElementById("statusApi").classList.add("error");
+        }
 
-    <section class="settings-card">
-      <h3>Your notes at a glance</h3>
-      <div class="stats-grid" id="statsGrid">
-        <div class="stat-tile"><span class="stat-value" id="statTotal">—</span><span class="stat-label">Total notes</span></div>
-        <div class="stat-tile"><span class="stat-value" id="statActive">—</span><span class="stat-label">Active</span></div>
-        <div class="stat-tile"><span class="stat-value" id="statArchived">—</span><span class="stat-label">Archived</span></div>
-        <div class="stat-tile"><span class="stat-value" id="statTrash">—</span><span class="stat-label">In trash</span></div>
-        <div class="stat-tile"><span class="stat-value" id="statFolders">—</span><span class="stat-label">Folders</span></div>
-        <div class="stat-tile"><span class="stat-value" id="statTags">—</span><span class="stat-label">Tags</span></div>
-      </div>
-    </section>
-
-    <section class="settings-card">
-      <h3>Keyboard shortcuts</h3>
-      <div class="shortcut-list">
-        <div class="shortcut-row"><kbd>Ctrl/Cmd</kbd> + <kbd>N</kbd><span>New note</span></div>
-        <div class="shortcut-row"><kbd>Ctrl/Cmd</kbd> + <kbd>S</kbd><span>Save note</span></div>
-        <div class="shortcut-row"><kbd>Ctrl/Cmd</kbd> + <kbd>K</kbd><span>Focus search</span></div>
-        <div class="shortcut-row"><kbd>Ctrl/Cmd</kbd> + <kbd>B</kbd><span>Toggle markdown preview</span></div>
-        <div class="shortcut-row"><kbd>Esc</kbd><span>Close dialogs / panels</span></div>
-      </div>
-    </section>
-
-    <section class="settings-card">
-      <h3>About</h3>
-      <p class="muted">
-        {{ app_name }} is a lightweight, AI-powered notes application built with FastAPI, SQLAlchemy,
-        and the OpenAI Responses API. Your notes are stored locally in a SQLite database by default,
-        or in PostgreSQL when configured. See the README for full documentation.
-      </p>
-    </section>
-  </div>
-</div>
-
-<script src="/static/js/theme.js"></script>
-<script>
-(async function () {
-  try {
-    const res = await fetch('/api/health');
-    const data = await res.json();
-    document.getElementById('statusApi').textContent = 'online';
-    document.getElementById('statusApi').classList.add('ok');
-    document.getElementById('statusDb').textContent = data.database ? 'connected' : 'unreachable';
-    document.getElementById('statusDb').classList.add(data.database ? 'ok' : 'error');
-    document.getElementById('statusAi').textContent = data.ai_configured ? 'configured' : 'not configured';
-    document.getElementById('statusAi').classList.add(data.ai_configured ? 'ok' : 'warn');
-    document.getElementById('statusVersion').textContent = data.version;
-    document.getElementById('statusEnv').textContent = data.environment;
-  } catch (e) {
-    document.getElementById('statusApi').textContent = 'offline';
-    document.getElementById('statusApi').classList.add('error');
-  }
-
-  const themeSelect = document.getElementById('themeSelect');
-  themeSelect.value = localStorage.getItem('ai-notes-theme') || 'light';
-  themeSelect.addEventListener('change', () => {
-    window.setTheme(themeSelect.value);
-  });
-})();
-</script>
-</body>
+        const themeSelect = document.getElementById("themeSelect");
+        themeSelect.value = localStorage.getItem("ai-notes-theme") || "light";
+        themeSelect.addEventListener("change", () => {
+          window.setTheme(themeSelect.value);
+        });
+      })();
+    </script>
+  </body>
 </html>

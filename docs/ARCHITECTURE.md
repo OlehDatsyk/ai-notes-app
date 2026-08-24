@@ -41,8 +41,8 @@ Putting every query behind a small function in `crud.py` means:
 - Query logic is testable in isolation (see `tests/test_notes_crud.py`,
   which exercises it indirectly through the API, and could just as easily
   call `crud.py` functions directly against `db_session`).
-- Routers stay thin and readable — a router function is rarely more than
-  "validate → call one function → return".
+- Routers stay thin and readable - a router function is rarely more than
+  "validate -> call one function -> return".
 - If the persistence layer ever changes (e.g. adding a caching layer, or
   swapping an ORM call for raw SQL for a hot path), only `crud.py` changes.
 
@@ -61,7 +61,7 @@ design choices:
 
 1. **One system prompt per action.** Rather than a single generic prompt
    with an "action" variable spliced in, each action
-   (`summarize`, `fix_grammar`, `flashcards`, …) has its own carefully
+   (`summarize`, `fix_grammar`, `flashcards`, ...) has its own carefully
    worded `instructions` string with explicit constraints ("return only
    the corrected text", "make the minimum number of changes necessary").
    This is deliberate prompt engineering, not templating.
@@ -70,9 +70,9 @@ design choices:
    return a list or object (`action_items`, `key_points`, `meeting_notes`,
    `study_notes`, `flashcards`, `quiz`) use
    `text={"format": {"type": "json_schema", "strict": True, ...}}` with an
-   explicit JSON Schema, so the response is guaranteed-parseable JSON —
+   explicit JSON Schema, so the response is guaranteed-parseable JSON -
    no regex-scraping of free text. Free-text actions
-   (`summarize`, `improve_writing`, `rewrite`, …) are streamed token-by-
+   (`summarize`, `improve_writing`, `rewrite`, ...) are streamed token-by-
    token via `client.responses.stream(...)` for a responsive UI, and can
    invoke the `get_word_count` function-calling tool if the model decides
    it needs an exact count rather than an estimate.
@@ -87,5 +87,5 @@ design choices:
 - A `RequestValidationError` handler that logs and returns a consistent
   `422` shape.
 - A catch-all `Exception` handler that logs the full traceback (via
-  `logging_config.error_logger`) and returns a generic `500` — so internal
+  `logging_config.error_logger`) and returns a generic `500` - so internal
   error details never leak to clients.

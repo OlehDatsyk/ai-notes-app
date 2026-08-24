@@ -1,4 +1,4 @@
-"""tests/test_health.py — health check endpoint."""
+"""tests/test_health.py - health check endpoint."""
 
 
 def test_health_check(client):

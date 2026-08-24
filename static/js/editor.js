@@ -118,7 +118,7 @@
   // ---------------------------------------------------------------------
   const saveNow = debounce(async () => {
     if (!noteId) return;
-    els.saveIndicator.textContent = "Saving…";
+    els.saveIndicator.textContent = "Saving...";
     els.saveIndicator.className = "save-indicator saving";
     try {
       const payload = {
@@ -143,9 +143,9 @@
   }, 700);
 
   function wireAutosave() {
-    els.titleInput.addEventListener("input", () => { els.saveIndicator.textContent = "Editing…"; saveNow(); });
+    els.titleInput.addEventListener("input", () => { els.saveIndicator.textContent = "Editing..."; saveNow(); });
     els.contentTextarea.addEventListener("input", () => {
-      els.saveIndicator.textContent = "Editing…";
+      els.saveIndicator.textContent = "Editing...";
       const text = els.contentTextarea.value;
       els.wordCount.textContent = `${text.trim() ? text.trim().split(/\s+/).length : 0} words`;
       els.charCount.textContent = `${text.length} characters`;
@@ -295,7 +295,7 @@
       if (json.summary) html += `<p><strong>${escapeHtml(json.summary)}</strong></p>`;
       if (json.attendees?.length) html += `<p><em>Attendees: ${json.attendees.map(escapeHtml).join(", ")}</em></p>`;
       if (json.decisions?.length) html += `<p><em>Decisions:</em></p><ul>${json.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>`;
-      html += `<ul>${items.map((i) => `<li><strong>${escapeHtml(i.task)}</strong>${i.owner ? ` — ${escapeHtml(i.owner)}` : ""}${i.due_date ? ` (due ${escapeHtml(i.due_date)})` : ""} <em>[${i.priority}]</em></li>`).join("")}</ul>`;
+      html += `<ul>${items.map((i) => `<li><strong>${escapeHtml(i.task)}</strong>${i.owner ? ` - ${escapeHtml(i.owner)}` : ""}${i.due_date ? ` (due ${escapeHtml(i.due_date)})` : ""} <em>[${i.priority}]</em></li>`).join("")}</ul>`;
       return html;
     }
     if (action === "key_points" || action === "study_notes") {
@@ -331,7 +331,7 @@
     btn.classList.add("loading");
     els.aiLoading.hidden = false;
     els.aiResult.hidden = true;
-    els.aiLoadingLabel.textContent = `Running "${ACTION_LABELS[action]}"…`;
+    els.aiLoadingLabel.textContent = `Running "${ACTION_LABELS[action]}"...`;
 
     try {
       if (STRUCTURED_ACTIONS.has(action)) {

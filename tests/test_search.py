@@ -1,11 +1,16 @@
-"""tests/test_search.py — full-text search, filtering, sorting, pagination."""
+"""tests/test_search.py - full-text search, filtering, sorting, pagination."""
 
 
 def _make_note(client, title, content, tag_names=None, folder_id=None):
-    return client.post("/api/notes", json={
-        "title": title, "content": content,
-        "tag_names": tag_names or [], "folder_id": folder_id,
-    }).json()
+    return client.post(
+        "/api/notes",
+        json={
+            "title": title,
+            "content": content,
+            "tag_names": tag_names or [],
+            "folder_id": folder_id,
+        },
+    ).json()
 
 
 def test_search_by_title(client):

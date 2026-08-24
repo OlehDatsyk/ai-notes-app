@@ -19,7 +19,7 @@ an auto-incrementing integer from the database. This means:
 
 `Note.status` is one of `active`, `archived`, or `deleted`. Deleting a
 note through the normal API (`DELETE /api/notes/{id}`) sets
-`status=deleted` and `deleted_at=now()` rather than removing the row —
+`status=deleted` and `deleted_at=now()` rather than removing the row -
 this is what powers the Trash view and the ability to restore a note.
 A separate `DELETE /api/notes/{id}/permanent` endpoint performs a real
 `DELETE` for when the user empties the trash.
@@ -27,15 +27,15 @@ A separate `DELETE /api/notes/{id}/permanent` endpoint performs a real
 ## Why a separate `Favorite` table instead of a boolean on `Note`?
 
 A dedicated table gives us `favorited_at`, which lets the Favorites view
-sort by "most recently favorited" rather than only by note-updated-time —
+sort by "most recently favorited" rather than only by note-updated-time -
 a small but meaningful UX detail. It also keeps the favorite/unfavorite
 operation atomic and simple (`crud.toggle_favorite`).
 
 ## Why `History` instead of just overwriting `Note.content`?
 
-Every AI transformation (`summarize`, `rewrite`, …) can optionally be
-"applied" back onto a note. Applying a rewrite is destructive by nature —
-the old content is replaced — so before any content-or-title-changing
+Every AI transformation (`summarize`, `rewrite`, ...) can optionally be
+"applied" back onto a note. Applying a rewrite is destructive by nature -
+the old content is replaced - so before any content-or-title-changing
 update, the previous version is snapshotted into `History`. This gives
 users a lightweight undo/version-browsing feature almost for free (see
 `GET /api/notes/{id}/history`), and makes it possible to see exactly what

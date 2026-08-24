@@ -1,4 +1,4 @@
-"""tests/test_validation.py — request validation edge cases."""
+"""tests/test_validation.py - request validation edge cases."""
 
 
 def test_note_title_too_long_rejected(client):
@@ -7,7 +7,9 @@ def test_note_title_too_long_rejected(client):
 
 
 def test_note_invalid_content_format_rejected(client):
-    res = client.post("/api/notes", json={"title": "T", "content": "c", "content_format": "pdf"})
+    res = client.post(
+        "/api/notes", json={"title": "T", "content": "c", "content_format": "pdf"}
+    )
     assert res.status_code == 422
 
 

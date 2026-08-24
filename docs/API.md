@@ -4,7 +4,7 @@ Full interactive documentation is always available at `/docs` (Swagger UI)
 and `/redoc` once the app is running. This file summarizes the endpoints
 for quick reference.
 
-## Notes — `/api/notes`
+## Notes - `/api/notes`
 
 | Method | Path | Description |
 |---|---|---|
@@ -23,7 +23,7 @@ for quick reference.
 | POST | `/api/notes/{id}/favorite` | Toggle favorite status |
 | GET | `/api/notes/{id}/history` | Get revision history |
 
-## Folders — `/api/folders`
+## Folders - `/api/folders`
 
 | Method | Path | Description |
 |---|---|---|
@@ -33,7 +33,7 @@ for quick reference.
 | PUT | `/api/folders/{id}` | Update a folder |
 | DELETE | `/api/folders/{id}` | Delete a folder |
 
-## Search — `/api/search`
+## Search - `/api/search`
 
 | Method | Path | Description |
 |---|---|---|
@@ -45,7 +45,7 @@ Query parameters for `GET /api/search`: `q`, `folder_id`, `tags`
 (`updated_at`\|`created_at`\|`title`), `sort_order` (`asc`\|`desc`), `page`,
 `page_size`.
 
-## AI — `/api/ai`
+## AI - `/api/ai`
 
 | Method | Path | Description |
 |---|---|---|
@@ -60,7 +60,7 @@ Query parameters for `GET /api/search`: `q`, `folder_id`, `tags`
 (`action_items`, `key_points`, `meeting_notes`, `study_notes`,
 `flashcards`, `quiz`) are not available on `/api/ai/stream`.
 
-## Health — `/api/health`
+## Health - `/api/health`
 
 | Method | Path | Description |
 |---|---|---|
