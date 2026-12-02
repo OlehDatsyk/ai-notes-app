@@ -118,8 +118,8 @@ Totals: 18 cases. 13 passed outright (4–14, 16, 18).
 
 * **Anna Developer Console:** the private draft `ai-notes` (app id 1114) is
   uploaded, and its listing (name, category, tagline, description, logo) is
-  synced from `app.json`. Still to do: add screenshots, which are URLs in
-  Anna's listing (max 6; the PNGs are in `anna-app/screenshots/`). Fill in
+  synced from `app.json`, including 5 real-AI screenshots, served from
+  commit-pinned GitHub URLs of `anna-app/screenshots/`. Still to do: fill in
   the homepage, support and privacy URLs if you have them; none were
   invented. Cut version 1.0.0 and submit for review only when you decide to.
 * **Listing text vs. features:** the description promises "create study
