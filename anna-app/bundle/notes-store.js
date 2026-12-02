@@ -77,6 +77,7 @@ export class NotesStore {
   constructor(storage) {
     if (!storage) throw new Error("NotesStore needs anna.storage");
     this.storage = storage;
+    this._lastSnapMs = 0; // snapshot ids must sort in write order, even within one millisecond
   }
 
   // ---------------------------------------------------------------- low level
@@ -136,9 +137,15 @@ export class NotesStore {
     return out.filter(Boolean);
   }
 
+  /** Strictly increasing millisecond stamp for history ids (newest sorts last). */
+  _nextSnapMs() {
+    this._lastSnapMs = Math.max(Date.now(), this._lastSnapMs + 1);
+    return this._lastSnapMs;
+  }
+
   _snapshot(note, changeType, changeSummary) {
     return {
-      id: `${Date.now().toString().padStart(13, "0")}-${newId().slice(0, 6)}`,
+      id: `${this._nextSnapMs().toString().padStart(13, "0")}-${newId().slice(0, 6)}`,
       note_id: note.id,
       title_snapshot: note.title,
       content_snapshot: note.content,

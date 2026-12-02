@@ -112,6 +112,13 @@ npm run validate  # manifest + bundle checks
 npm run dev       # local Anna harness at http://localhost:5180 (mock AI)
 ```
 
+Screenshots (real Anna AI): [`anna-app/screenshots/`](anna-app/screenshots/).
+
+```bash
+# real AI on your own Anna quota (after `npx anna-app login --host https://anna.partners`)
+npm run dev:real
+```
+
 ## Features
 
 **Core note-taking**

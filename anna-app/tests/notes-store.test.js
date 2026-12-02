@@ -41,6 +41,14 @@ describe("NotesStore (anna.storage, app scope)", () => {
     expect(types).toEqual(["restore", "ai_organize", "create"]);
   });
 
+  it("keeps history in write order even within one millisecond", async () => {
+    const { store } = await setup();
+    const note = await store.createNote({ title: "T", content: "v0" });
+    for (let i = 1; i <= 25; i++) await store.updateNote(note.id, { content: `v${i}` });
+    const contents = (await store.listHistory(note.id)).map((h) => h.content_snapshot);
+    expect(contents).toEqual(Array.from({ length: 26 }, (_, i) => `v${25 - i}`));
+  });
+
   it("moves notes to trash and back", async () => {
     const { store } = await setup();
     const note = await store.createNote({ title: "T", content: "x" });

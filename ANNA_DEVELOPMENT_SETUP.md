@@ -155,10 +155,12 @@ this for real testing.
    ```
 
    The first run registers a development copy of the app (slug `ai-notes`)
-   in your developer account so the AI usage can be attributed.
+   in your developer account so the AI usage can be attributed. Always keep
+   `--slug ai-notes` (the npm scripts do): without it the CLI uses the folder
+   name and registers a second, unwanted draft app called `anna-app`.
 
 3. To also test against real Anna storage instead of the in-memory one:
-   `npx anna-app dev --storage aps`.
+   `npx anna-app dev --slug ai-notes --storage aps`.
 
 ## 6. Changing the AI prompts
 

@@ -5,10 +5,29 @@ Test date: 2 December 2026. Tested on Windows 11 with Node 24.20, Python 3.12,
 
 **Summary.** Everything that can run without an Anna account passed. The
 complete workflow (select → AI → review → confirm → save) was driven by hand in
-the official local Anna harness. Real Anna AI, real Anna storage, and the app
-running inside the hosted Anna dashboard have **not been tested yet**. They need
-the owner's Anna developer login, which was not done without permission (see
-§4). No test was marked as passed unless it was actually run.
+the official local Anna harness, first with mock answers and then with **real
+Anna AI** after the owner approved the developer login. The private draft has
+been uploaded to Anna and its bundle is `ready`. The app has **not yet been
+opened inside the hosted Anna dashboard**: that needs the owner to sign in to
+anna.partners in a browser (see §4). No test was marked as passed unless it
+was actually run.
+
+## 0. Real Anna AI (local harness, owner's developer account)
+
+Started with `npm run dev:real` (`anna-app dev --slug ai-notes`), logged in to
+`https://anna.partners`. 4 real AI requests in total, all successful:
+
+| Request | Notes | Time | Anna AI quota used | Result |
+|---|---|---|---|---|
+| Summarise | 1 | ~3 s | 0.77 CU | Correct summary, 7 key points, 1 action item with due date |
+| Suggest organisation | 3 | ~3.5 s | 1.18 CU | 3 suggestions (title, folder, 3 tags each), valid references |
+| Summarise (screenshot run) | 2 | ~4 s | not recorded | Summary, 8 key points, 2 action items with owners |
+| Suggest organisation (screenshot run) | 3 | ~4 s | not recorded | Valid suggestions for all 3 notes |
+
+The model reported by Anna was `google/gemini-3-flash-preview`. It returned
+pretty-printed JSON, which the parser accepted. The Store screenshots in
+`anna-app/screenshots/` come from the screenshot run: real AI output,
+rendered by headless Edge (light theme) at 1280 × 800 @2x.
 
 ## 1. Automated tests
 
@@ -16,7 +35,7 @@ the owner's Anna developer login, which was not done without permission (see
 |---|---|---|
 | Web app backend (FastAPI) | `python -m pytest` (project root) | **35 passed**. Before this work, 1 of 32 failed: deleting a folder deleted its notes. Fixed in `models.py`; see audit §6.1. |
 | Prompt export is current; new AI actions are wired | `tests/test_anna_prompts.py` (part of the 35) | **Passed** |
-| Anna bundle: storage, history, AI workflow | `npm test` in `anna-app/` (vitest and the official `mountBundle` harness) | **29 passed** |
+| Anna bundle: storage, history, AI workflow | `npm test` in `anna-app/` (vitest and the official `mountBundle` harness) | **30 passed** |
 | Manifest and bundle checks used by Anna on upload | `npm run validate` (`anna-app validate --strict`) | **Passed** |
 
 The bundle tests mount the app's host API with the official
@@ -51,7 +70,10 @@ opened at `http://localhost:5180/` in a browser. AI answers came from the
 Problems found and fixed during this test: the summary text box did not fill
 the card width. The selection bar took about a quarter of the height of a
 narrow window during review. Small buttons were 30 px tall on narrow
-screens. The note list was read from storage twice on every refresh. The
+screens. The note list was read from storage twice on every refresh.
+Two history versions written in the same millisecond could appear in the
+wrong order, which could mark the wrong version as current. History IDs are
+now strictly increasing, with a regression test. The
 organisation mock fixture referred to the wrong notes, and one mock fixture
 could not serve both AI actions (a CLI matching limit, documented in the
 platform guide §8).
@@ -61,13 +83,13 @@ platform guide §8).
 | # | Test case | Status | Evidence / notes |
 |---|---|---|---|
 | 1 | Application starts successfully | **Passed** (local harness) | §2, first row |
-| 2 | Anna integration loads | **Passed** (local harness) · **Not performed** inside hosted Anna | Uses the official SDK `/static/anna-apps/_sdk/latest/index.js` via `AnnaAppRuntime.connect()`. Needs `anna-app apps push` (login) to test in the real dashboard. |
-| 3 | User authentication works | **Passed by design** (local) · **Not performed** with a real account | The app has no login of its own. Anna signs the user in, and every storage and AI call carries Anna's host-verified window token. The app never sends a user ID. Real-account test pending login. |
+| 2 | Anna integration loads | **Passed** (local harness) · **Not performed** inside hosted Anna | Uses the official SDK `/static/anna-apps/_sdk/latest/index.js` via `AnnaAppRuntime.connect()`. The draft is uploaded; opening it in the real dashboard needs the owner's browser sign-in. |
+| 3 | User authentication works | **Passed by design** (local) · **Not performed** with a real account | The app has no login of its own. Anna signs the user in, and every storage and AI call carries Anna's host-verified window token. The app never sends a user ID. The developer login (device flow) worked for real AI; a test with an end-user session inside hosted Anna is still pending. |
 | 4 | Note selection works | **Passed** | §2 |
 | 5 | Multiple note selection works | **Passed** | 2 notes, then Select all (3). Limit of 20 notes and 40,000 characters (unit tests). |
 | 6 | Empty notes are handled correctly | **Passed** | Blocked before any AI call. Empty notes mixed with others are skipped and reported (unit tests). |
-| 7 | AI summary generation works | **Passed with mock AI** · **Not performed with real AI** | Request shape, parsing and review flow verified. Real model output still needs a login. |
-| 8 | Organisation suggestions work | **Passed with mock AI** · **Not performed with real AI** | Unknown or duplicate note references from the model are dropped (unit tests). |
+| 7 | AI summary generation works | **Passed** (mock and real Anna AI, local harness) | §0 and §2. Inside hosted Anna: pending. |
+| 8 | Organisation suggestions work | **Passed** (mock and real Anna AI, local harness) | §0 and §2. Unknown or duplicate note references from the model are dropped (unit tests). |
 | 9 | AI errors are handled correctly | **Passed** | UI: AI disabled. Unit tests: non-JSON, missing fields, cut-off answer, content filter, quota exhausted, timeout. "Stop waiting" exists but was not clicked by hand (mock answers return instantly). |
 | 10 | User can reject suggestions | **Passed** | Per-field checkboxes, Reject all, Discard |
 | 11 | User can approve suggestions | **Passed** | Per-field Apply, Select all changes, confirm dialog |
@@ -77,29 +99,38 @@ platform guide §8).
 | 15 | Users cannot access other users' notes | **Passed by design and unit test** · **Not performed** with two real accounts | Data lives in Anna storage scope `app`, which Anna isolates per user and per app. A unit test asserts no call ever sends `owner`, `user_id` or a non-`app` scope. Manifest declares no cross-user scopes. A two-account test on real Anna is still recommended. |
 | 16 | API credentials are protected | **Passed** | The bundle contains no keys, no external URLs (`external_origins: []`), and no network calls except the bundled `prompts.json` and the Anna SDK. Secret scan of tracked files and git history: no real keys. `.env` is git-ignored and never committed with a real key (see §5). |
 | 17 | Existing functionality still works | **Passed** (tests) · **Not performed** on Render | 35 backend tests pass. Backend code changes are additive (2 new AI actions) plus the folder-deletion bug fix. The live Render app was not redeployed or changed. |
-| 18 | The application builds successfully | **Passed** (local) · **Not performed** on Anna | Static bundle, no build step. `validate --strict` passes. Anna's server-side bundle processing (`bundle_ready`) runs on `apps push`. |
+| 18 | The application builds successfully | **Passed** | Static bundle, no build step. `validate --strict` passes. `anna-app apps push` uploaded the working draft (8 files, 85 KB), and Anna reported the bundle `ready`. |
 
-Totals: 18 cases. 10 passed outright (4, 5, 6, 9, 10, 11, 12, 13, 14, 16).
-8 passed locally but still need a check on real Anna or Render (1, 2, 3, 7, 8,
-15, 17, 18). **0 failed.**
+Totals: 18 cases. 13 passed outright (4–14, 16, 18).
+5 passed locally but still need a check inside hosted Anna or on Render (1, 2,
+3, 15, 17). **0 failed.**
 
 ## 4. Not performed yet, and why
 
 | Item | Blocked by | How to do it |
 |---|---|---|
-| Real AI answers (quality, latency, CU cost) | Anna developer login (`anna-app login --host https://anna.partners`, device flow) needs the owner's approval | `npm run dev:real`, then repeat §2 |
-| Real Anna storage (APS) | Same login | `npx anna-app dev --storage aps` |
-| App inside the hosted Anna dashboard | Login plus `anna-app apps push` (uploads a private draft) | See ANNA_DEVELOPMENT_SETUP.md §7 |
+| App inside the hosted Anna dashboard | The owner must sign in to anna.partners in a browser (the assistant does not enter passwords) | Developer Console → AI Notes → install and test the draft (`0.0.0-draft`) |
+| Real Anna storage (APS) | Same as above, or `npx anna-app dev --slug ai-notes --storage aps` | Repeat §2 |
 | Two-user isolation on real Anna | Two Anna accounts | Install the draft with each account and confirm that each sees only its own notes |
 | Mobile shell | `ui.form_factors` does not declare `"mobile"` yet (deliberate, see platform guide §4) | — |
-| Store screenshots | Must show real AI output, not mock answers | Take them after the real-AI test |
 
 ## 5. Remaining manual configuration
 
-* **Anna Developer Console:** create the draft with `apps push` and
-  `apps sync-meta`. Add real screenshots. Fill in the homepage, support and
-  privacy URLs if you have them; none were invented. Submit for review only
-  when you decide to.
+* **Anna Developer Console:** the private draft `ai-notes` (app id 1114) is
+  uploaded, and its listing (name, category, tagline, description, logo) is
+  synced from `app.json`. Still to do: add screenshots, which are URLs in
+  Anna's listing (max 6; the PNGs are in `anna-app/screenshots/`). Fill in
+  the homepage, support and privacy URLs if you have them; none were
+  invented. Cut version 1.0.0 and submit for review only when you decide to.
+* **Listing text vs. features:** the description promises "create study
+  materials" and "translate content". The Anna version does not do either
+  yet (the web app does). Anna's review checks that the listing copy matches
+  observed behaviour, so either adjust the text or add those actions before
+  submitting.
+* **Stray draft:** a second empty draft app `anna-app` (id 1113, no
+  versions) was registered by mistake when the local harness was first
+  started without `--slug ai-notes`. Archive it in the Developer Console
+  (Settings tab). The npm scripts now always pass `--slug ai-notes`.
 * **Render (web app, optional):** `APP_ENV=production` and `DEBUG=false` are
   recommended (audit §6.3). Nothing was changed on Render.
 * **Repository hygiene (optional, needs your OK):** `notes.db*`,

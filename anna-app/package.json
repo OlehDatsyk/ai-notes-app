@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "validate": "anna-app validate --strict",
-    "dev": "anna-app dev --mock-llm fixtures/llm-mock-summary.jsonl",
-    "dev:organise": "anna-app dev --mock-llm fixtures/llm-mock-organise.jsonl",
-    "dev:real": "anna-app dev",
+    "dev": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-summary.jsonl",
+    "dev:organise": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-organise.jsonl",
+    "dev:real": "anna-app dev --slug ai-notes",
     "test": "vitest run"
   },
   "devDependencies": {

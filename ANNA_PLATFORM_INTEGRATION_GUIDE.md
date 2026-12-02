@@ -195,8 +195,8 @@ Decision (security-first, per the brief):
 | Static checks | `anna-app validate` / `anna-app validate --strict` |
 | Local harness, offline AI | `anna-app dev --mock-llm fixtures/llm-mock-summary.jsonl` (or `llm-mock-organise.jsonl`). CLI 0.1.71 matches `contentIncludes` against `String(args.messages)`, which is `[object Object]` for a message array, so one fixture file can only serve one canned answer: keep one file per AI action |
 | Local harness, AI disabled (error-state testing) | `anna-app dev --no-llm` (`anna.llm.complete` fails with `llm_disabled`) |
-| Local harness, real AI on your own quota | `anna-app login --host https://anna.partners` once, then `anna-app dev` with no `--mock-llm` / `--no-llm` flag. `--llm-account <host>` picks a saved account when you have several; `--llm-app-slug` overrides the slug used to register the dev app on the platform |
-| Real APS in local dev | `anna-app dev --storage aps` (needs login) |
+| Local harness, real AI on your own quota | `anna-app login --host https://anna.partners` once, then `anna-app dev --slug ai-notes` with no `--mock-llm` / `--no-llm` flag (without `--slug` the CLI registers the dev app under the folder name). `--llm-account <host>` picks a saved account when you have several; `--llm-app-slug` overrides the slug used to register the dev app on the platform |
+| Real APS in local dev | `anna-app dev --slug ai-notes --storage aps` (needs login) |
 | Bundle unit tests | `vitest` + `mountBundle` from `@anna-ai/cli/test` |
 
 The harness serves a mock dashboard at `http://localhost:5180/` and runs
