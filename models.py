@@ -82,8 +82,11 @@ class Folder(Base):
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
     )
 
+    # Deleting a folder must NOT delete its notes: the ORM only saves/merges
+    # notes through this relationship, and on folder delete it sets each
+    # note's folder_id to NULL (matching the ON DELETE SET NULL foreign key).
     notes: Mapped[list["Note"]] = relationship(
-        "Note", back_populates="folder", cascade="all, delete-orphan", lazy="selectin"
+        "Note", back_populates="folder", cascade="save-update, merge", lazy="selectin"
     )
 
     __table_args__ = (

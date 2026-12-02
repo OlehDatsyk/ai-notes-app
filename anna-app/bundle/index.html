@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AI Notes</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app" id="app" aria-busy="true">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icon.svg" alt="" width="26" height="26" />
+          <span>AI Notes</span>
+        </div>
+        <div class="topbar-tools">
+          <input type="search" id="searchInput" class="input" placeholder="Search notes" aria-label="Search notes" />
+          <select id="folderFilter" class="input" aria-label="Filter by folder">
+            <option value="">All folders</option>
+          </select>
+          <button type="button" id="trashToggleBtn" class="btn ghost" aria-pressed="false">Trash</button>
+          <button type="button" id="newNoteBtn" class="btn primary">New note</button>
+        </div>
+      </header>
+
+      <ol class="steps" id="steps" aria-label="Workflow progress">
+        <li data-step="select" class="active"><span>1</span> Select notes</li>
+        <li data-step="process"><span>2</span> AI processing</li>
+        <li data-step="review"><span>3</span> Review</li>
+        <li data-step="save"><span>4</span> Confirm &amp; save</li>
+      </ol>
+
+      <main class="layout">
+        <section class="panel list-panel" aria-label="Notes">
+          <div class="list-header">
+            <label class="check-label" id="selectAllLabel">
+              <input type="checkbox" id="selectAll" /> Select all
+            </label>
+            <span class="muted mono" id="listCount"></span>
+          </div>
+          <div id="listStatus" class="list-status" role="status">Connecting to Anna…</div>
+          <ul class="note-list" id="noteList"></ul>
+        </section>
+
+        <section class="panel side-panel" id="sidePanel" aria-live="polite"></section>
+      </main>
+
+      <footer class="selection-bar" id="selectionBar" hidden>
+        <div class="selection-info" id="selectionInfo"></div>
+        <div class="selection-actions">
+          <button type="button" class="btn ghost" id="clearSelectionBtn">Clear</button>
+          <button type="button" class="btn" id="organiseBtn">Suggest organisation</button>
+          <button type="button" class="btn primary" id="summariseBtn">Summarise</button>
+        </div>
+      </footer>
+    </div>
+
+    <datalist id="folderOptions"></datalist>
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+      <form method="dialog">
+        <h2 id="confirmTitle"></h2>
+        <div id="confirmBody" class="dialog-body"></div>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="btn ghost" id="confirmCancel">Cancel</button>
+          <button type="submit" value="ok" class="btn primary" id="confirmOk">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
