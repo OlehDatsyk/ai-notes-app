@@ -190,6 +190,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 }
 .list-status { padding: 18px 14px; color: var(--muted); }
 .list-status:empty { display: none; }
+.list-onboarding { display: none; padding: 0 14px 18px; }
+.list-onboarding .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (max-width: 760px) { .list-onboarding { display: block; } }
 .note-list { list-style: none; margin: 0; padding: 8px; display: grid; gap: 6px; }
 
 .note-card {

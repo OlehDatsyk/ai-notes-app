@@ -183,12 +183,26 @@ function renderList() {
     const message = trash ? "Trash is empty." : state.notes.length ? "No notes match your search." : "No notes yet.";
     // While loading or after a load error, listStatus already explains the state.
     els.noteList.innerHTML = els.listStatus.textContent ? "" : `<li class="list-status">${message}</li>`;
+    if (!trash && !state.notes.length && !els.listStatus.textContent) {
+      // On narrow windows the welcome panel is hidden, so offer the first steps here too.
+      els.noteList.insertAdjacentHTML("beforeend", `
+        <li class="list-onboarding">
+          <p>Write notes, select one or more, then let AI summarise or organise them. You review everything before it is saved.</p>
+          <div class="actions">
+            <button type="button" class="btn primary" id="listNewNote">Write a note</button>
+            <button type="button" class="btn" id="listExamples">Add 3 example notes</button>
+          </div>
+        </li>`);
+      $("listNewNote").addEventListener("click", () => renderEditor(null));
+      $("listExamples").addEventListener("click", addExamples);
+    }
     return;
   }
 
   els.noteList.innerHTML = notes.map((n) => {
     const selected = state.selected.has(n.id);
-    const preview = n.content.trim().replace(/\s+/g, " ").slice(0, 160);
+    const flat = n.content.trim().replace(/\s+/g, " ");
+    const preview = flat.length > 160 ? `${flat.slice(0, 159).trimEnd()}…` : flat;
     const meta = [
       n.folder ? `<span class="chip folder">${escapeHtml(n.folder)}</span>` : "",
       ...(n.tags || []).slice(0, 4).map((t) => `<span class="chip">#${escapeHtml(t)}</span>`),
