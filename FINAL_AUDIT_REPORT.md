@@ -2,7 +2,7 @@
 
 Date: 3 December 2026
 Branch: `feat/anna-integration`
-Anna app: `ai-notes` (app id 1114). Version 1.0.0 (version id 3171) is the review candidate, status **pending review**.
+Anna app: `ai-notes` (app id 1114). Version **1.0.1** (version id 3172) is the review candidate, status **pending review**. It replaced 1.0.0 (version id 3171) as the review candidate on 3 Dec 2026, with the owner's approval.
 
 This audit was done independently of the earlier integration work. It covers:
 
@@ -39,8 +39,8 @@ No **Critical** problems were found.
 | 4 | Known vulnerabilities in dependencies: 36 in 6 Python packages (pip-audit), 3 in npm dev tools (1 moderate, 2 critical; vitest chain, test-only). | Dependencies | High | **Fixed**: 0 now |
 | 5 | Upgrading Starlette to the patched version broke all HTML pages (`TypeError: unhashable type: 'dict'`). No test covered the pages, so this would have gone live unnoticed. | Web app | Medium | **Fixed** + page tests added |
 | 6 | `debug` defaulted to `True`. The Render health endpoint reports `environment: development`, so error tracebacks may be shown publicly. | Web app | Medium | **Prepared**: default is now `False`; takes effect after merge to `main` and setting Render env |
-| 7 | Store screenshots showed only Summarise and Organise. Study materials and Translate (both in the description) had no screenshot. Reviewers check that the listing matches the app. | Listing | Medium | **Prepared**: 2 real screenshots captured; listing sync needs approval |
-| 8 | No homepage, support or privacy URL in the listing. Not required by the docs, but reviewers and users expect a support route. | Listing | Medium | **Prepared**: URLs in `app.json`; `PRIVACY.md` drafted; needs approval |
+| 7 | Store screenshots showed only Summarise and Organise. Study materials and Translate (both in the description) had no screenshot. Reviewers check that the listing matches the app. | Listing | Medium | **Fixed**: listing synced on 3 Dec 2026 with 6 real screenshots (now on Anna's CDN) |
+| 8 | No homepage, support or privacy URL in the listing. Not required by the docs, but reviewers and users expect a support route. | Listing | Medium | **Partly fixed**: homepage and support URLs are live in the listing. Privacy: `PRIVACY.md` is a draft, not linked yet |
 | 9 | Console Executas tab says "At least one required Executa is needed before publishing". AI Notes is bundle-only (`required_executas: []`). Validate passed, the submit precheck accepted it, and Anna staff (forum topic 351) say bundle-only apps count. Still, the docs do not say clearly that publishing is allowed with none. | Anna compatibility | Medium | **Open**: risk; cannot be tested until approval |
 | 10 | New side-panel screens (review, confirm, saved) opened scrolled down, hiding the heading. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
 | 11 | In short windows (≤ 640 px high), the selection bar took too much space. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
@@ -51,7 +51,7 @@ No **Critical** problems were found.
 | 16 | A stray empty draft app "anna-app" (id 1113) exists in the Console from early setup. | Console | Low | **Open**: archive it (owner action) |
 | 17 | In screenshot 06 the "Flashcards" heading is slightly clipped at the top. | Listing | Low | Open (accepted, to avoid another AI run) |
 | 18 | The OpenAI key in the local `.env` was printed to a terminal in an earlier session. It was never committed. | Secrets | Low | **Open**: rotate the key (owner action) |
-| 19 | Version 1.0.0 (under review) does not contain fixes 2, 3, 10 and 11. They are in draft revision 8. | Anna versions | Medium | **Open**: cut 1.0.1 and switch the review candidate (needs approval) |
+| 19 | Version 1.0.0 (under review) does not contain fixes 2, 3, 10 and 11. They are in draft revision 8. | Anna versions | Medium | **Fixed**: 1.0.1 cut from draft rev 8 and made the review candidate (review restarted) |
 
 ---
 
@@ -81,7 +81,7 @@ Sources: the Anna developer docs (manifest, UI runtime, host-api-llm, storage, v
 | Listing | Name "AI Notes", slug `ai-notes`, category Productivity, tagline, description and logo are set. 5 screenshots (GitHub raw URLs at commit 8a2b757). No homepage, support, privacy or cover. | Required fields complete. Problems 7, 8, 15 |
 | Executas | None, by design (bundle-only). Console warning shown. | Problem 9 |
 | UI Runtime | Enabled; entry `index.html`; format `static-spa`; view `main`, min 360×480, default 1040×680, max 1920×1200; resizable, movable, single instance. Matches `manifest.json`. | OK |
-| Versions | Working draft rev 8 (bundle ready); v1.0.0 review candidate, unpublished; `anna-app validate` and Console Validate both report valid. | OK. Problem 19 |
+| Versions | Working draft rev 8 (bundle ready); v1.0.1 review candidate (v1.0.0 kept, not in review), both unpublished; `anna-app validate` and Console Validate both report valid. | OK. Problem 19 |
 
 Manifest: schema 4 (current). `ui.bundle.external_origins` is empty. `form_factors` is not set, so Anna uses the default (desktop). Mobile is not declared and was not tested on a phone.
 
@@ -145,7 +145,7 @@ Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue s
 * `anna-app/tests/ai.test.js`: tests for the hosted error codes and the token caps.
 * `anna-app/tests/util.test.js` (new): XSS tests for the Markdown renderer. 58 bundle tests in total.
 * `anna-app/package.json`: vitest 4.1.12, which fixes the npm audit findings.
-* `anna-app/app.json`: homepage and support URLs, and 6 local screenshots. **Not synced to Anna yet.**
+* `anna-app/app.json`: homepage and support URLs, 6 local screenshots and the 1.0.1 changelog. Synced to Anna on 3 Dec 2026.
 * `anna-app/screenshots/06-…`, `07-…`: new real screenshots.
 * `requirements.txt`: patched versions; pip-audit is clean.
 * `main.py`:

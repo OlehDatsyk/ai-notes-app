@@ -101,9 +101,10 @@ All AI runs used the developer's own account and real requests. No fake users, f
 
 | # | Test | Evidence | Status |
 |---|---|---|---|
-| R1 | Submit 1.0.0 for review | Console: 1.0.0 is the review candidate, pending review | PASS |
+| R1 | Submit 1.0.0 for review | `submit-review` accepted it (later replaced by 1.0.1, see R4) | PASS |
 | R2 | Publish with zero required Executas | Possible only after approval | BLOCKED |
-| R3 | Listing sync (6 screenshots, homepage, support) | `apps sync-meta --dry-run` shows the PATCH and 6 uploads. Not applied, because it needs owner approval | NOT TESTED |
+| R3 | Listing sync (6 screenshots, homepage, support) | Applied with owner approval: `✓ apps/ai-notes: metadata synced`, `shots: 6 uploaded`. Console shows the homepage and support URLs; all 6 CDN screenshot URLs return 200 `image/webp` | PASS |
+| R4 | Cut 1.0.1 and switch the review candidate | `cut immutable version 1.0.1 (version_id=3172)`; `submit-review` → `under review: v1.0.1`; Console: "v1.0.1 is pinned for this review" | PASS |
 
 ## 7. Test data left in the developer's Anna account
 
