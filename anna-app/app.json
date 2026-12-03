@@ -1,0 +1,20 @@
+{
+  "slug": "ai-notes",
+  "name": "AI Notes",
+  "version": "1.0.0",
+  "category": "productivity",
+  "tagline": "AI-powered notes that turn your writing into summaries, action items and organised knowledge.",
+  "description": "AI Notes is an intelligent note-taking and organisation application that helps you get more value from your writing.\n\nSelect individual notes or multiple notes and use AI to generate summaries, extract action items, create study materials, translate content and discover better ways to organise your knowledge.\n\nReview AI-generated suggestions before saving changes, keeping you in control of your notes and their content.\n\nThe application is designed to make working with information easier, faster and more productive.",
+  "changelog": "First Anna release: write notes, select one or many, generate a combined summary with key points and action items, get title/folder/tag suggestions, create study materials (key points, flashcards, quiz) or translate notes into another language. Review everything before saving; every change is kept in version history. Changes since 1.0.0 (never published): clearer messages when Anna AI quota or permissions stop a request (nothing is changed), translations stay within Anna's per-request AI limit, new side-panel screens open at the top, and a more compact selection bar in short windows.",
+  "homepage_url": "https://github.com/OlehDatsyk/ai-notes-app#ai-notes-on-anna-ai-os",
+  "support_url": "https://github.com/OlehDatsyk/ai-notes-app/issues",
+  "logo_file": "assets/logo.png",
+  "screenshots": [
+    "screenshots/01-summary-review.png",
+    "screenshots/02-summary-action-items.png",
+    "screenshots/03-confirm-save.png",
+    "screenshots/04-organise-review.png",
+    "screenshots/06-study-materials-review.png",
+    "screenshots/07-translation-review.png"
+  ]
+}

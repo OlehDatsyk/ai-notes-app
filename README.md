@@ -17,6 +17,7 @@ a vanilla HTML/CSS/JavaScript frontend (no build step required).
 - [AI Notes App](#ai-notes-app)
   - [Table of Contents](#table-of-contents)
   - [Project Overview](#project-overview)
+  - [AI Notes on Anna AI OS](#ai-notes-on-anna-ai-os)
   - [Features](#features)
   - [Technology Stack](#technology-stack)
   - [Architecture](#architecture)
@@ -65,6 +66,66 @@ summarize a note, improve its writing, fix grammar, rewrite/expand/shorten
 it, translate it, or transform it into action items, key points, meeting
 notes, study notes, flashcards, or a quiz - all backed by the OpenAI
 Responses API with structured JSON output where it matters.
+
+## AI Notes on Anna AI OS
+
+AI Notes is also packaged as an **Anna App** in [`anna-app/`](anna-app/):
+a static UI bundle that runs in a window inside [Anna](https://anna.partners).
+It focuses on one workflow:
+
+**select notes → AI processing → review → confirm → save**
+
+- Select one note or many, then **Summarise** (one combined summary with key
+  points and action items), **Suggest organisation** (better titles,
+  folders and tags), **Study materials** (key points, flashcards and a
+  multiple-choice quiz) or **Translate…** (into any language you type).
+- Nothing is saved automatically. You edit the summary, tick the action
+  items to keep, and approve or reject every suggested change field by
+  field, then confirm.
+- Originals are never overwritten silently. Summaries, study materials and
+  translations become new notes (a translation can replace the original only
+  if you choose that),
+  every change is kept in version history with one-click restore, and the
+  last AI change can be undone.
+- Notes are stored with Anna's per-user storage and AI runs on each user's
+  own Anna AI quota, so the Anna app needs **no API keys and no server**.
+  Repeating a request on an unchanged selection reuses the earlier result
+  instead of calling the AI again.
+
+The Anna app and this FastAPI web app are separate: they share the AI
+prompts (`services/ai_service.py`, exported with
+`scripts/export_anna_prompts.py`) but not their notes. The web backend has
+no user accounts, so the Anna app does not call it (see the audit for the
+reasoning).
+
+| Document | What it covers |
+|---|---|
+| [ANNA_DEVELOPMENT_SETUP.md](ANNA_DEVELOPMENT_SETUP.md) | Beginner guide: install, run locally with mock or real AI, test, publish |
+| [ANNA_PLATFORM_INTEGRATION_GUIDE.md](ANNA_PLATFORM_INTEGRATION_GUIDE.md) | How Anna Apps work and the decisions made for AI Notes |
+| [ANNA_INTEGRATION_AUDIT.md](ANNA_INTEGRATION_AUDIT.md) | Audit of this codebase before the integration |
+| [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md) | Final independent audit: problems found, severity, what was fixed |
+| [FINAL_QA_TEST_REPORT.md](FINAL_QA_TEST_REPORT.md) | Final test results (PASS / FAIL / NOT TESTED / BLOCKED) with evidence |
+| [ANNA_FOUNDING_BUILDER_READINESS.md](ANNA_FOUNDING_BUILDER_READINESS.md) | Founding Builder Program rules and what this app still needs |
+| [PRIVACY.md](PRIVACY.md) | Privacy policy of the Anna app (published; linked from the Anna Store listing) |
+| [ANNA_INTEGRATION_TEST_REPORT.md](ANNA_INTEGRATION_TEST_REPORT.md) | Earlier, dated integration test record (superseded) |
+
+Quick start (Node.js 22+):
+
+```bash
+cd anna-app
+npm install
+npm test          # unit tests with Anna's official test harness
+npm run validate  # manifest + bundle checks
+npm run dev       # local Anna harness at http://localhost:5180 (mock AI, Summarise)
+# other mock answers: npm run dev:organise | dev:study | dev:translate
+```
+
+Screenshots (real Anna AI): [`anna-app/screenshots/`](anna-app/screenshots/).
+
+```bash
+# real AI on your own Anna quota (after `npx anna-app login --host https://anna.partners`)
+npm run dev:real
+```
 
 ## Features
 

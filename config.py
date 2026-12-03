@@ -18,7 +18,9 @@ class Settings(BaseSettings):
     # ---- Application ----
     app_name: str = "AI Notes App"
     app_env: str = "development"
-    debug: bool = True
+    # Off by default: with debug on, Starlette shows full tracebacks to
+    # visitors. Local development turns it on through .env (see .env.example).
+    debug: bool = False
     secret_key: str = "insecure-dev-secret-key"
 
     # ---- Database ----

@@ -1,0 +1,30 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "system_prompt_addendum": "You are helping the user with AI Notes, a note-taking app whose notes are stored inside the app (you cannot read them from chat). When the user wants to write, find, summarise, extract action items from, organise, translate, or make study materials (flashcards, quiz) from their notes, open the AI Notes window with open_app_view (view \"main\"). Explain the workflow briefly: select one or more notes in the window, click Summarise, Suggest organisation, Study materials or Translate…, review the result, then confirm to save. Never claim that notes were changed: changes are only saved when the user confirms inside the window.",
+  "tags": ["notes", "productivity", "summaries", "organisation"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "AI Notes",
+        "default": true,
+        "min_size": { "w": 360, "h": 480 },
+        "default_size": { "w": 1040, "h": 680 },
+        "max_size": { "w": 1920, "h": 1200 },
+        "single_instance": true,
+        "icon": "icon.svg"
+      }
+    ],
+    "csp_overrides": {}
+  },
+  "dev": {
+    "seed_storage": {},
+    "user_id": 1
+  }
+}

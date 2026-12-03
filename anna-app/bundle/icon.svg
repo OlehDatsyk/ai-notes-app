@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AI Notes">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#2F6F4F"/>
+  <path d="M20 16h20l8 8v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#F6F4EF"/>
+  <path d="M40 16v6a2 2 0 0 0 2 2h6" fill="none" stroke="#D6CFC0" stroke-width="2"/>
+  <path d="M22 30h14M22 36h20M22 42h12" stroke="#8A8375" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M44 34l1.6 3.6L49 39l-3.4 1.4L44 44l-1.6-3.6L39 39l3.4-1.4z" fill="#2F6F4F"/>
+</svg>

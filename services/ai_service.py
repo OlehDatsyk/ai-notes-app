@@ -123,10 +123,114 @@ STRUCTURED_SYSTEM_PROMPTS: dict[str, str] = {
         "one-sentence explanation. Respond ONLY with JSON matching the "
         "provided schema."
     ),
+    # ---- Multi-note workflow (also used by the Anna App, see
+    # scripts/export_anna_prompts.py). The input contains one or more notes,
+    # each labelled with a reference such as N1, N2, ...
+    "notes_digest": (
+        "You are a precise summarization assistant embedded in a notes app. "
+        "The user selected one or more notes, each labelled with a reference "
+        "such as N1. Write one combined summary (3-6 sentences) covering all "
+        "selected notes, preserving key facts, names, and numbers; then list "
+        "the most important key points (max 8, each max 15 words); then "
+        "extract concrete action items with owner and due date ONLY if "
+        "explicitly stated (otherwise null) and a priority of low, medium, or "
+        "high. Do not add information that is not in the notes. Write in the "
+        "same language as the notes. Respond ONLY with JSON matching the "
+        "provided schema."
+    ),
+    "organize_notes": (
+        "You are an organisation assistant embedded in a notes app. The user "
+        "selected one or more notes, each labelled with a reference such as "
+        "N1, and may list their existing folders and tags. For EVERY note, "
+        "suggest a clear, specific title (max 80 characters), one folder name "
+        "(prefer an existing folder when it fits, otherwise propose a short "
+        "new one), and 1-5 short lowercase tags (prefer existing tags when "
+        "they fit). Give a one-sentence reason for each suggestion. Keep a "
+        "note's current title if it is already clear. Then give one short "
+        "overall tip about how these notes could be organised together. Use "
+        "only the note references given in the input. Write in the same "
+        "language as the notes. Respond ONLY with JSON matching the provided "
+        "schema."
+    ),
+    "study_pack": (
+        "You are a study assistant embedded in a notes app. The user selected "
+        "one or more notes, each labelled with a reference such as N1. Create "
+        "study materials that cover ALL selected notes: 5-12 concise key "
+        "points for revision (one idea each, max 20 words); 4-12 "
+        "question/answer flashcards covering the most important facts and "
+        "concepts; and a multiple-choice quiz of 3-6 questions, each with "
+        "exactly 4 options, one correct answer that exactly matches one of "
+        "the options, and a one-sentence explanation. Use only information "
+        "that is in the notes. Write in the same language as the notes. "
+        "Respond ONLY with JSON matching the provided schema."
+    ),
+    "translate_notes": (
+        "You are a professional translator embedded in a notes app. The user "
+        "selected one or more notes, each labelled with a reference such as "
+        "N1, and gave a target language. Translate EVERY note's title and "
+        "content into the target language, preserving meaning, tone, names, "
+        "numbers and Markdown formatting (headings, lists, links). Do not "
+        "summarise, shorten, omit or add anything. If a note is already in "
+        "the target language, return it unchanged. Use only the note "
+        "references given in the input. Respond ONLY with JSON matching the "
+        "provided schema."
+    ),
 }
 
 # JSON Schemas for structured output actions (used with text.format).
 JSON_SCHEMAS: dict[str, dict] = {
+    "notes_digest": {
+        "name": "notes_digest",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "summary": {"type": "string"},
+                "key_points": {"type": "array", "items": {"type": "string"}},
+                "action_items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "task": {"type": "string"},
+                            "owner": {"type": ["string", "null"]},
+                            "due_date": {"type": ["string", "null"]},
+                            "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+                        },
+                        "required": ["task", "owner", "due_date", "priority"],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": ["summary", "key_points", "action_items"],
+            "additionalProperties": False,
+        },
+    },
+    "organize_notes": {
+        "name": "organisation_suggestions",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "suggestions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "note_ref": {"type": "string"},
+                            "suggested_title": {"type": "string"},
+                            "suggested_folder": {"type": "string"},
+                            "suggested_tags": {"type": "array", "items": {"type": "string"}},
+                            "reason": {"type": "string"},
+                        },
+                        "required": ["note_ref", "suggested_title", "suggested_folder", "suggested_tags", "reason"],
+                        "additionalProperties": False,
+                    },
+                },
+                "overall_tip": {"type": "string"},
+            },
+            "required": ["suggestions", "overall_tip"],
+            "additionalProperties": False,
+        },
+    },
     "action_items": {
         "name": "action_item_list",
         "schema": {
@@ -184,6 +288,66 @@ JSON_SCHEMAS: dict[str, dict] = {
                 },
             },
             "required": ["summary", "attendees", "decisions", "action_items"],
+            "additionalProperties": False,
+        },
+    },
+    "study_pack": {
+        "name": "study_pack",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "key_points": {"type": "array", "items": {"type": "string"}},
+                "flashcards": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "question": {"type": "string"},
+                            "answer": {"type": "string"},
+                        },
+                        "required": ["question", "answer"],
+                        "additionalProperties": False,
+                    },
+                },
+                "quiz": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "question": {"type": "string"},
+                            "options": {"type": "array", "items": {"type": "string"}},
+                            "correct_answer": {"type": "string"},
+                            "explanation": {"type": "string"},
+                        },
+                        "required": ["question", "options", "correct_answer", "explanation"],
+                        "additionalProperties": False,
+                    },
+                },
+            },
+            "required": ["key_points", "flashcards", "quiz"],
+            "additionalProperties": False,
+        },
+    },
+    "translate_notes": {
+        "name": "note_translations",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "translations": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "note_ref": {"type": "string"},
+                            "title": {"type": "string"},
+                            "content": {"type": "string"},
+                        },
+                        "required": ["note_ref", "title", "content"],
+                        "additionalProperties": False,
+                    },
+                }
+            },
+            "required": ["translations"],
             "additionalProperties": False,
         },
     },
@@ -274,7 +438,7 @@ def get_word_count(text: str) -> dict:
 
 def _build_user_input(action: str, text: str, target_language: Optional[str], tone: Optional[str]) -> str:
     parts = [f'NOTE TEXT:\n"""\n{text}\n"""']
-    if action == "translate":
+    if action in ("translate", "translate_notes"):
         parts.append(f"\nTarget language: {target_language or 'Spanish'}")
     if tone:
         parts.append(f"\nDesired tone: {tone}")

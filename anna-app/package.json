@@ -1,0 +1,20 @@
+{
+  "name": "ai-notes-anna-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI Notes as an Anna App (static UI bundle + manifest). Dev tooling only; nothing here is shipped to users except bundle/.",
+  "type": "module",
+  "scripts": {
+    "validate": "anna-app validate --strict",
+    "dev": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-summary.jsonl",
+    "dev:organise": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-organise.jsonl",
+    "dev:study": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-study.jsonl",
+    "dev:translate": "anna-app dev --slug ai-notes --mock-llm fixtures/llm-mock-translate.jsonl",
+    "dev:real": "anna-app dev --slug ai-notes",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@anna-ai/cli": "0.1.71",
+    "vitest": "^4.1.12"
+  }
+}

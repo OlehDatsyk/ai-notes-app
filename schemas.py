@@ -208,6 +208,11 @@ class AIAction(str, Enum):
     STUDY_NOTES = "study_notes"
     FLASHCARDS = "flashcards"
     QUIZ = "quiz"
+    # Multi-note workflow actions (shared with the Anna App)
+    NOTES_DIGEST = "notes_digest"
+    ORGANIZE_NOTES = "organize_notes"
+    STUDY_PACK = "study_pack"
+    TRANSLATE_NOTES = "translate_notes"
 
 
 class AIRequest(BaseModel):

@@ -14,6 +14,7 @@ Wires together:
   - static file mounting
 """
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -30,7 +31,14 @@ from routers import ai, folders, health, notes, search
 configure_logging()
 logger = get_logger("app.main")
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    on_startup()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     description="A modern AI-powered notes application with full CRUD, search, and writing-assistant features.",
     version="1.0.0",
@@ -69,7 +77,7 @@ async def log_request_performance(request: Request, call_next):
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     error_logger.warning("Validation error on %s: %s", request.url.path, exc.errors())
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=422,  # the status constant was renamed in newer Starlette
         content={"detail": exc.errors(), "message": "Invalid request data"},
     )
 
@@ -86,7 +94,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # ---------------------------------------------------------------------------
 # Startup
 # ---------------------------------------------------------------------------
-@app.on_event("startup")
 def on_startup() -> None:
     logger.info("Starting %s (env=%s, debug=%s)", settings.app_name, settings.app_env, settings.debug)
     if settings.is_sqlite:
@@ -116,20 +123,20 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/", include_in_schema=False)
 async def serve_index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "app_name": settings.app_name})
+    return templates.TemplateResponse(request, "index.html", {"app_name": settings.app_name})
 
 
 @app.get("/editor", include_in_schema=False)
 @app.get("/editor/{note_id}", include_in_schema=False)
 async def serve_editor(request: Request, note_id: str | None = None):
     return templates.TemplateResponse(
-        "editor.html", {"request": request, "app_name": settings.app_name, "note_id": note_id}
+        request, "editor.html", {"app_name": settings.app_name, "note_id": note_id}
     )
 
 
 @app.get("/settings", include_in_schema=False)
 async def serve_settings(request: Request):
-    return templates.TemplateResponse("settings.html", {"request": request, "app_name": settings.app_name})
+    return templates.TemplateResponse(request, "settings.html", {"app_name": settings.app_name})
 
 
 if __name__ == "__main__":
