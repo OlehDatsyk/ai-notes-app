@@ -33,14 +33,14 @@ No **Critical** problems were found.
 
 | # | Problem | Area | Severity | Status |
 |---|---|---|---|---|
-| 1 | Public Render web app has no login, but has an OpenAI key configured. Anyone can call `/api/ai/*` and spend the OpenAI credit. Notes on that deployment can also be read and written by anyone. | Web app (not Anna) | High | **Open**: owner action on Render |
+| 1 | Public Render web app has no login, but has an OpenAI key configured. Anyone can call `/api/ai/*` and spend the OpenAI credit. Notes on that deployment can also be read and written by anyone. | Web app (not Anna) | High | **Partly fixed** (3 Dec 2026, owner approved): `OPENAI_API_KEY` removed from Render. Live `/api/ai/generate` now returns 503 "AI features are not configured", so no OpenAI credit can be spent. The notes API still has no login: anyone with the URL can read and edit the demo notes there |
 | 2 | Hosted Anna returns upper-case error codes (`APP_QUOTA_EXCEEDED`, `APP_NOT_GRANTED`, …). The app only recognised lower-case codes, so it showed a generic message. | Anna bundle | High | **Fixed** |
 | 3 | Translate asked for `maxTokens: 6000`. The Anna default per-call cap is 4096 (larger values are silently clamped), and the quota pre-check reserves the full amount. Long translations could be cut off or refused early. | Anna bundle | High | **Fixed** (4096) |
 | 4 | Known vulnerabilities in dependencies: 36 in 6 Python packages (pip-audit), 3 in npm dev tools (1 moderate, 2 critical; vitest chain, test-only). | Dependencies | High | **Fixed**: 0 now |
 | 5 | Upgrading Starlette to the patched version broke all HTML pages (`TypeError: unhashable type: 'dict'`). No test covered the pages, so this would have gone live unnoticed. | Web app | Medium | **Fixed** + page tests added |
-| 6 | `debug` defaulted to `True`. The Render health endpoint reports `environment: development`, so error tracebacks may be shown publicly. | Web app | Medium | **Prepared**: default is now `False`; takes effect after merge to `main` and setting Render env |
+| 6 | `debug` defaulted to `True`. The Render health endpoint reports `environment: development`, so error tracebacks may be shown publicly. | Web app | Medium | **Fixed**: merged to `main` (PR #1); Render env `DEBUG=false`, `APP_ENV=production`. Live health reports `"environment":"production"` |
 | 7 | Store screenshots showed only Summarise and Organise. Study materials and Translate (both in the description) had no screenshot. Reviewers check that the listing matches the app. | Listing | Medium | **Fixed**: listing synced on 3 Dec 2026 with 6 real screenshots (now on Anna's CDN) |
-| 8 | No homepage, support or privacy URL in the listing. Not required by the docs, but reviewers and users expect a support route. | Listing | Medium | **Partly fixed**: homepage and support URLs are live in the listing. Privacy: `PRIVACY.md` is a draft, not linked yet |
+| 8 | No homepage, support or privacy URL in the listing. Not required by the docs, but reviewers and users expect a support route. | Listing | Medium | **Fixed**: homepage, support and privacy URLs are live in the listing. `PRIVACY.md` is published on `main` |
 | 9 | Console Executas tab says "At least one required Executa is needed before publishing". AI Notes is bundle-only (`required_executas: []`). Validate passed, the submit precheck accepted it, and Anna staff (forum topic 351) say bundle-only apps count. Still, the docs do not say clearly that publishing is allowed with none. | Anna compatibility | Medium | **Open**: risk; cannot be tested until approval |
 | 10 | New side-panel screens (review, confirm, saved) opened scrolled down, hiding the heading. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
 | 11 | In short windows (≤ 640 px high), the selection bar took too much space. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
@@ -48,7 +48,7 @@ No **Critical** problems were found.
 | 13 | `ai-notes-app.zip` is tracked. It holds an old copy of the project, including `.pyc` files, a placeholder `.env` and an empty database. No real secret was found in it. | Repository | Low | **Open**: owner may delete it; not removed, to avoid deleting work without approval |
 | 14 | The integration guide said `required_executas: []` was simply "allowed". That overstated what the docs say. | Docs | Low | **Fixed** (now explains the nuance and sources) |
 | 15 | No cover image in the listing. Optional. | Listing | Low | Open (optional) |
-| 16 | A stray empty draft app "anna-app" (id 1113) exists in the Console from early setup. | Console | Low | **Open**: archive it (owner action) |
+| 16 | A stray empty draft app "anna-app" (id 1113) exists in the Console from early setup. | Console | Low | **Fixed**: archived on 3 Dec 2026 (reversible with `apps unarchive`) |
 | 17 | In screenshot 06 the "Flashcards" heading is slightly clipped at the top. | Listing | Low | Open (accepted, to avoid another AI run) |
 | 18 | The OpenAI key in the local `.env` was printed to a terminal in an earlier session. It was never committed. | Secrets | Low | **Open**: rotate the key (owner action) |
 | 19 | Version 1.0.0 (under review) does not contain fixes 2, 3, 10 and 11. They are in draft revision 8. | Anna versions | Medium | **Fixed**: 1.0.1 cut from draft rev 8 and made the review candidate (review restarted) |
@@ -110,9 +110,9 @@ See [FINAL_QA_TEST_REPORT.md](FINAL_QA_TEST_REPORT.md) for each test, its status
 | External network | None. `external_origins` is empty; no analytics, fonts or CDNs |
 | AI cost control | AI runs only on a click; buttons are disabled while busy; identical requests are cached; input size is capped (30,000 characters per note, 6,000 for translation) |
 | Dependencies | pip-audit: "No known vulnerabilities found". npm audit: "found 0 vulnerabilities" |
-| Web app (Render) | No authentication, plus a configured OpenAI key: problem 1. Debug default: problem 6 |
+| Web app (Render) | OpenAI key removed and debug off (problems 1 and 6). The notes API still has no authentication |
 
-Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue still open: 1. Fixing it needs the owner's decision on Render: remove the key, or add a login.
+Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue 1 is partly fixed: with the key removed, nobody can spend OpenAI credit. Adding a login to the web app is a larger design change and was not done.
 
 ## 6. Phase 5: UX and listing assets
 
@@ -121,9 +121,9 @@ Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue s
 * **Logo:** set.
 * **Cover:** empty (optional).
 * **Screenshots:** all are real captures of the app with real Anna AI output; none are mock-ups. The prepared listing uses 6 of them: 01–04, 06 and 07. Screenshot 05 is kept in the repo but left out of the listing.
-* **Homepage:** <https://github.com/OlehDatsyk/ai-notes-app#ai-notes-on-anna-ai-os> (returns 200). Prepared, not yet synced.
-* **Support:** <https://github.com/OlehDatsyk/ai-notes-app/issues> (returns 200). Prepared, not yet synced.
-* **Privacy:** [PRIVACY.md](PRIVACY.md) is a **draft**. It is not linked from the listing, because it is not yet published on `main`. Do not set `privacy_url` until the owner approves the text and it is on `main`.
+* **Homepage:** <https://github.com/OlehDatsyk/ai-notes-app#ai-notes-on-anna-ai-os> (returns 200). Live in the listing.
+* **Support:** <https://github.com/OlehDatsyk/ai-notes-app/issues> (returns 200). Live in the listing.
+* **Privacy:** [PRIVACY.md](PRIVACY.md), published on `main` and live in the listing: <https://github.com/OlehDatsyk/ai-notes-app/blob/main/PRIVACY.md> (returns 200).
 
 ## 7. Phase 6: performance and reliability
 
@@ -159,5 +159,5 @@ Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue s
   * the integration guide;
   * `.env.example` warnings;
   * the old test report is marked superseded;
-  * a draft `PRIVACY.md`;
+  * `PRIVACY.md` (published);
   * this report, the QA report and the Founding Builder readiness report.

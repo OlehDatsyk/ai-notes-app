@@ -49,7 +49,7 @@ The tier table and the deadline in the owner's brief match the forum (checked 3 
 | Availability | **Met so far** | The bundle runs entirely on Anna, with no developer server to go down. |
 | Identity and payment verification | **Not started** | Needed only when a grant is earned; follow Anna's instructions at that time (the Console has an Earnings page). |
 | No artificial traffic | **Met** | No fake users, scripts or bought traffic were used, and none should be. Developer test runs are excluded by the rules anyway. |
-| Builder Portfolio | Note | The stray empty draft "anna-app" (id 1113) has no users and does not hurt. Archiving it keeps the Console clean. |
+| Builder Portfolio | Note | The stray empty draft "anna-app" (id 1113) had no users and was archived on 3 Dec 2026. |
 
 ## Timeline (if review passes)
 
