@@ -238,6 +238,8 @@ input, select, textarea { font-family: inherit; }
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
+.sidebar-credit { margin: -8px 0 0; font-size: 12px; color: var(--ink-soft); }
+.sidebar-credit a { color: inherit; }
 
 /* ---- Main panel ---- */
 .main-panel { min-width: 0; display: flex; flex-direction: column; }
@@ -387,6 +389,9 @@ input, select, textarea { font-family: inherit; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ---- Modals ---- */
+/* Elements with the hidden attribute must stay hidden even when a class sets display. */
+[hidden] { display: none !important; }
+
 .modal-backdrop {
   position: fixed; inset: 0;
   background: rgba(23, 22, 20, 0.45);
