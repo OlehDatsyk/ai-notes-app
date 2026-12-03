@@ -5,20 +5,24 @@
  *
  * Workflow (the one Anna asked for):
  *   1. SELECT notes  ->  2. AI PROCESSING (anna.llm.complete, user's quota)
- *   ->  3. REVIEW the summary / organisation suggestions
+ *   ->  3. REVIEW the summary / organisation suggestions / study materials /
+ *          translations
  *   ->  4. CONFIRM  ->  SAVE (anna.storage), with version history.
  *
  * Rules this file enforces:
  *   - One AI call per explicit click; an unchanged selection reuses the
  *     earlier result unless the user presses "Regenerate".
  *   - Nothing is written until the user confirms in a dialog.
- *   - Original notes are never overwritten silently: a summary becomes a
- *     NEW note; organisation changes are per-field opt-in and every change
- *     is recorded in the note's version history (restorable).
+ *   - Original notes are never overwritten silently: summaries, study
+ *     materials and translations become NEW notes by default; organisation
+ *     changes and "replace with translation" are opt-in and every change is
+ *     recorded in the note's version history (restorable).
  *   - All user/AI text is escaped before it reaches innerHTML.
  */
 import { NotesStore, LIMITS, StoreError } from "./notes-store.js";
-import { ACTIONS, AIError, runAction, validateSelection, digestToMarkdown } from "./ai.js";
+import {
+  ACTIONS, AI_LIMITS, AIError, cleanLanguage, runAction, validateSelection, digestToMarkdown, studyToMarkdown,
+} from "./ai.js";
 import {
   countWords, debounce, escapeHtml, hashString, normalizeTags, parseTagInput, renderMarkdown, timeAgo,
 } from "./util.js";
@@ -43,6 +47,8 @@ const els = {
   selectionInfo: $("selectionInfo"),
   summarise: $("summariseBtn"),
   organise: $("organiseBtn"),
+  study: $("studyBtn"),
+  translate: $("translateBtn"),
   clearSelection: $("clearSelectionBtn"),
   folderOptions: $("folderOptions"),
   toasts: $("toastStack"),
@@ -64,7 +70,8 @@ const state = {
   editorDirty: false,
   busy: false,        // an AI call or a save is in progress
   results: new Map(), // cache: selection hash -> AI result (avoids repeat AI calls)
-  review: null,       // { action, result, notes, key }
+  review: null,       // { action, result, notes, key, language }
+  language: "",       // last target language used for "Translate"
   lastSave: null,     // for "Undo"
   aiRun: 0,           // increments per AI call; lets "Stop waiting" ignore late replies
 };
@@ -187,7 +194,7 @@ function renderList() {
       // On narrow windows the welcome panel is hidden, so offer the first steps here too.
       els.noteList.insertAdjacentHTML("beforeend", `
         <li class="list-onboarding">
-          <p>Write notes, select one or more, then let AI summarise or organise them. You review everything before it is saved.</p>
+          <p>Write notes, select one or more, then let AI summarise, organise, translate them or turn them into study materials. You review everything before it is saved.</p>
           <div class="actions">
             <button type="button" class="btn primary" id="listNewNote">Write a note</button>
             <button type="button" class="btn" id="listExamples">Add 3 example notes</button>
@@ -239,8 +246,7 @@ function renderSelectionBar() {
   els.selectionInfo.innerHTML =
     `<strong>${notes.length} selected</strong> · ${words.toLocaleString()} words<br><span class="muted">${names}</span>` +
     (empty ? `<br><span class="muted">${empty} empty note${empty > 1 ? "s" : ""} will be skipped.</span>` : "");
-  els.summarise.disabled = state.busy;
-  els.organise.disabled = state.busy;
+  for (const btn of [els.summarise, els.organise, els.study, els.translate]) btn.disabled = state.busy;
 }
 
 // ------------------------------------------------------------- side panels
@@ -250,10 +256,10 @@ function renderWelcome() {
   const hasNotes = state.notes.length > 0;
   els.side.innerHTML = `
     <div class="welcome stack">
-      <h2>Turn your notes into summaries and better organisation</h2>
+      <h2>Turn your notes into summaries, study materials and translations</h2>
       <ol>
         <li><strong>Select</strong> one or more notes on the left.</li>
-        <li>Click <strong>Summarise</strong> or <strong>Suggest organisation</strong>. AI uses your Anna AI quota.</li>
+        <li>Click <strong>Summarise</strong>, <strong>Suggest organisation</strong>, <strong>Study materials</strong> or <strong>Translate</strong>. AI uses your Anna AI quota.</li>
         <li><strong>Review</strong> the result and choose what to keep.</li>
         <li><strong>Confirm</strong> to save. Originals are kept in each note's version history.</li>
       </ol>
@@ -419,30 +425,75 @@ async function restoreVersion(noteId, snapshotId) {
 }
 
 // ------------------------------------------------------------- AI workflow
-function selectionKey(action, notes) {
-  return action + ":" + hashString(notes.map((n) => `${n.id}@${n.updated_at}`).sort().join("|"));
+function selectionKey(action, notes, language = "") {
+  return action + ":" + language.toLowerCase() + ":" + hashString(notes.map((n) => `${n.id}@${n.updated_at}`).sort().join("|"));
+}
+
+const LANGUAGES = [
+  "English", "Ukrainian", "Spanish", "French", "German", "Italian", "Portuguese", "Polish", "Dutch",
+  "Czech", "Swedish", "Turkish", "Arabic", "Hindi", "Chinese (Simplified)", "Japanese", "Korean",
+];
+
+/** Ask for the target language. Returns the cleaned language or "" if cancelled. */
+async function askLanguage() {
+  const pending = confirmDialog({
+    title: "Translate into which language?",
+    bodyHtml: `
+      <label class="field">Language
+        <input class="input" id="langInput" list="languageOptions" maxlength="40" value="${escapeHtml(state.language)}" placeholder="e.g. Spanish" />
+      </label>
+      <datalist id="languageOptions">${LANGUAGES.map((l) => `<option value="${escapeHtml(l)}"></option>`).join("")}</datalist>
+      <p class="muted">The selected notes are translated in one AI request on your Anna AI quota. You review the translations before anything is saved.</p>`,
+    okLabel: "Translate",
+  });
+  const input = $("langInput");
+  // In a method="dialog" form, Enter would press the first button (Cancel).
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); els.dialog.close("ok"); }
+  });
+  input.focus();
+  input.select();
+  if (!(await pending)) return "";
+  const language = cleanLanguage(input.value);
+  if (!language) toast("Type a language to translate into, for example Spanish.", "error");
+  return language;
 }
 
 async function startAI(action) {
   if (state.busy) return;
   if (!(await guardDirty())) return;
   const notes = selectedNotes();
+  const isTranslate = action === ACTIONS.TRANSLATE;
   try {
-    validateSelection(notes); // fail fast, before any AI quota is spent
+    // fail fast, before any AI quota is spent
+    validateSelection(notes, isTranslate ? AI_LIMITS.maxTranslateChars : AI_LIMITS.maxInputChars);
   } catch (err) {
     toast(errorMessage(err), "error");
     return;
   }
-  const key = selectionKey(action, notes);
+  let language = "";
+  if (isTranslate) {
+    language = await askLanguage();
+    if (!language) return;
+    state.language = language;
+  }
+  const key = selectionKey(action, notes, language);
   const cached = state.results.get(key);
   if (cached) {
-    state.review = { action, result: cached, notes, key, fromCache: true };
+    state.review = { action, result: cached, notes, key, language, fromCache: true };
     return renderReview();
   }
-  await runAI(action, notes, key);
+  await runAI(action, notes, key, language);
 }
 
-async function runAI(action, notes, key) {
+const PROCESSING_LABELS = {
+  [ACTIONS.DIGEST]: "Summarising",
+  [ACTIONS.ORGANIZE]: "Finding a better organisation for",
+  [ACTIONS.STUDY]: "Creating study materials from",
+  [ACTIONS.TRANSLATE]: "Translating",
+};
+
+async function runAI(action, notes, key, language = "") {
   if (!state.prompts) {
     toast("AI prompts failed to load. Reload the window.", "error");
     return;
@@ -454,12 +505,12 @@ async function runAI(action, notes, key) {
   openSide(true);
   state.openNoteId = null;
   renderList();
-  const label = action === ACTIONS.DIGEST ? "Summarising" : "Finding a better organisation for";
+  const label = PROCESSING_LABELS[action] || "Processing";
   const started = Date.now();
   els.side.innerHTML = `
     <div class="processing">
       <div class="spinner" role="progressbar" aria-label="AI is working"></div>
-      <h2>${label} ${notes.length} note${notes.length > 1 ? "s" : ""}…</h2>
+      <h2>${label} ${notes.length} note${notes.length > 1 ? "s" : ""}${language ? ` into ${escapeHtml(language)}` : ""}…</h2>
       <div class="selected-chips">${notes.map((n) => `<span class="chip">${escapeHtml(n.title)}</span>`).join("")}</div>
       <p class="muted" id="elapsed">This usually takes a few seconds.</p>
       <button type="button" class="btn ghost" data-action="stop-waiting">Stop waiting</button>
@@ -470,10 +521,10 @@ async function runAI(action, notes, key) {
   }, 1000);
 
   try {
-    const result = await runAction(state.anna.llm, action, notes, state.prompts, { folders: folders(), tags: allTags() });
+    const result = await runAction(state.anna.llm, action, notes, state.prompts, { folders: folders(), tags: allTags(), language });
     if (run !== state.aiRun) return; // the user stopped waiting
     state.results.set(key, result);
-    state.review = { action, result, notes, key, fromCache: false };
+    state.review = { action, result, notes, key, language, fromCache: false };
     renderReview();
   } catch (err) {
     if (run !== state.aiRun) return;
@@ -510,7 +561,214 @@ function renderReview() {
   setStep("review");
   openSide(true);
   if (action === ACTIONS.DIGEST) renderDigestReview();
+  else if (action === ACTIONS.STUDY) renderStudyReview();
+  else if (action === ACTIONS.TRANSLATE) renderTranslateReview();
   else renderOrganizeReview();
+}
+
+/** The reviewed notes that actually went to the AI (empty ones are skipped). */
+function usedNotes() {
+  const { notes, result } = state.review;
+  return notes.filter((n) => !result.skipped.includes(n.id));
+}
+
+function saveAsNewCard(defaultTitle, used) {
+  const commonFolder = used.every((n) => n.folder && n.folder === used[0].folder) ? used[0].folder : "";
+  return `
+    <div class="card">
+      <h3>Save as a new note</h3>
+      <div class="row">
+        <label class="field">Title <input class="input" name="title" maxlength="${LIMITS.titleChars}" value="${escapeHtml(defaultTitle)}" /></label>
+        <label class="field">Folder <input class="input" name="folder" list="folderOptions" maxlength="${LIMITS.folderChars}" value="${escapeHtml(commonFolder)}" /></label>
+      </div>
+      <p class="muted">Your ${used.length} source note${used.length > 1 ? "s stay" : " stays"} unchanged.</p>
+    </div>`;
+}
+
+function reviewActions(saveLabel) {
+  return `
+    <div class="actions">
+      <button type="submit" class="btn primary">${saveLabel}</button>
+      <button type="button" class="btn" data-action="regenerate">Regenerate</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" data-action="discard">Discard</button>
+    </div>`;
+}
+
+// ------------------------------------------------------- study materials
+function renderStudyReview() {
+  const p = state.review.result.data;
+  const used = usedNotes();
+  const defaultTitle = used.length === 1 ? `Study: ${used[0].title}` : `Study materials: ${used.length} notes`;
+  els.side.innerHTML = `
+    <form class="stack" id="studyForm" autocomplete="off">
+      ${reviewHeader("Study materials")}
+      ${p.key_points.length ? `
+        <div class="card">
+          <label class="check-label"><input type="checkbox" name="includeKeyPoints" checked /> <h3>Key points</h3></label>
+          <ul>${p.key_points.map((k) => `<li>${escapeHtml(k)}</li>`).join("")}</ul>
+        </div>` : ""}
+      <div class="card">
+        <h3>Flashcards</h3>
+        ${p.flashcards.length ? `<ul class="check-list">${p.flashcards.map((f, i) => `
+          <li><input type="checkbox" name="card" value="${i}" checked aria-label="Keep flashcard ${i + 1}" />
+            <div><strong>${escapeHtml(f.question)}</strong><div class="muted">${escapeHtml(f.answer)}</div></div></li>`).join("")}</ul>`
+          : `<p class="muted">No flashcards were generated.</p>`}
+      </div>
+      <div class="card">
+        <h3>Quiz</h3>
+        ${p.quiz.length ? `<ul class="check-list">${p.quiz.map((q, i) => `
+          <li><input type="checkbox" name="quiz" value="${i}" checked aria-label="Keep quiz question ${i + 1}" />
+            <div><strong>${escapeHtml(q.question)}</strong>
+              <ol class="quiz-options" type="A">${q.options.map((o) => `<li class="${o === q.correct_answer ? "correct" : ""}">${escapeHtml(o)}${o === q.correct_answer ? ' <span class="badge correct">correct</span>' : ""}</li>`).join("")}</ol>
+              ${q.explanation ? `<div class="muted">${escapeHtml(q.explanation)}</div>` : ""}
+            </div></li>`).join("")}</ul>`
+          : `<p class="muted">No quiz questions were generated.</p>`}
+      </div>
+      ${saveAsNewCard(defaultTitle, used)}
+      ${reviewActions("Save study note…")}
+    </form>`;
+  $("studyForm").addEventListener("submit", (e) => { e.preventDefault(); saveStudy(e.target, used); });
+}
+
+async function saveStudy(form, sourceNotes) {
+  const p = state.review.result.data;
+  const includeKeyPoints = form.includeKeyPoints ? form.includeKeyPoints.checked : false;
+  const flashcards = [...form.querySelectorAll('input[name="card"]:checked')].map((el) => p.flashcards[Number(el.value)]);
+  const quiz = [...form.querySelectorAll('input[name="quiz"]:checked')].map((el) => p.quiz[Number(el.value)]);
+  if (!(includeKeyPoints && p.key_points.length) && !flashcards.length && !quiz.length) {
+    return toast("Select at least one part to save.", "error");
+  }
+  const title = form.title.value.trim() || "Study materials";
+  const folder = form.folder.value.trim();
+  const parts = [
+    includeKeyPoints && p.key_points.length ? "key points" : "",
+    flashcards.length ? `${flashcards.length} flashcard${flashcards.length > 1 ? "s" : ""}` : "",
+    quiz.length ? `${quiz.length} quiz question${quiz.length > 1 ? "s" : ""}` : "",
+  ].filter(Boolean);
+  const ok = await confirmDialog({
+    title: "Save the study materials?",
+    bodyHtml: `<p>A new note <strong>${escapeHtml(title)}</strong>${folder ? ` in <strong>${escapeHtml(folder)}</strong>` : ""} will be created with ${escapeHtml(parts.join(", "))}.</p><p>Your source notes are not changed.</p>`,
+    okLabel: "Save note",
+  });
+  if (!ok) return;
+  setStep("save");
+  try {
+    const content = studyToMarkdown(p, sourceNotes, { keyPoints: includeKeyPoints, flashcards, quiz });
+    const note = await state.store.createNote(
+      { title, content, folder, tags: ["study"] },
+      { changeType: "ai_study", changeSummary: `AI study materials from ${sourceNotes.length} note${sourceNotes.length > 1 ? "s" : ""}` },
+    );
+    state.lastSave = { kind: "created", noteIds: [note.id] };
+    state.results.delete(state.review.key);
+    state.review = null;
+    await loadNotes();
+    renderSaved(`Saved “${note.title}” as a new note.`, [note.id]);
+  } catch (err) {
+    setStep("review");
+    toast(errorMessage(err), "error");
+  }
+}
+
+// ------------------------------------------------------------ translation
+function withLanguage(title, language) {
+  const suffix = ` (${language})`;
+  return title.toLowerCase().endsWith(suffix.toLowerCase()) ? title : `${title.slice(0, LIMITS.titleChars - suffix.length)}${suffix}`;
+}
+
+function renderTranslateReview() {
+  const { result, language } = state.review;
+  const items = result.data.translations;
+  const missing = usedNotes().filter((n) => !items.some((t) => t.note_id === n.id));
+  els.side.innerHTML = `
+    <form class="stack" id="translateForm" autocomplete="off">
+      ${reviewHeader(`Translation into ${escapeHtml(language)}`)}
+      ${missing.length ? `<div class="notice warn">The AI returned no translation for: ${missing.map((n) => escapeHtml(n.title)).join(", ")}. Use <strong>Regenerate</strong> to try again.</div>` : ""}
+      ${items.map((t, i) => {
+        const n = noteById(t.note_id);
+        if (!n) return "";
+        return `<div class="card stack">
+          <label class="check-label"><input type="checkbox" name="include" value="${i}" checked /> <h3>${escapeHtml(n.title)}</h3></label>
+          <label class="field">Translated title
+            <input class="input" name="title-${i}" maxlength="${LIMITS.titleChars}" value="${escapeHtml(t.title)}" />
+          </label>
+          <label class="field">Translated content <span class="hint">you can edit it before saving</span>
+            <textarea class="input" name="content-${i}" rows="8" maxlength="${LIMITS.contentChars}">${escapeHtml(t.content)}</textarea>
+          </label>
+        </div>`;
+      }).join("")}
+      <div class="card">
+        <h3>How to save</h3>
+        <div class="stack">
+          <label class="check-label"><input type="radio" name="mode" value="new" checked />
+            <span>Save as new notes <span class="muted">(title gets “(${escapeHtml(language)})”, tagged #translation; originals stay unchanged)</span></span></label>
+          <label class="check-label"><input type="radio" name="mode" value="replace" />
+            <span>Replace the original notes <span class="muted">(the original text stays in each note's version history)</span></span></label>
+        </div>
+      </div>
+      ${reviewActions("Save translations…")}
+    </form>`;
+  $("translateForm").addEventListener("submit", (e) => { e.preventDefault(); saveTranslations(e.target); });
+}
+
+async function saveTranslations(form) {
+  const { result, language, notes: reviewed } = state.review;
+  const items = result.data.translations;
+  const replace = form.querySelector('input[name="mode"]:checked')?.value === "replace";
+  const chosen = [...form.querySelectorAll('input[name="include"]:checked')]
+    .map((el) => {
+      const i = Number(el.value);
+      return { original: noteById(items[i].note_id), title: form[`title-${i}`].value.trim(), content: form[`content-${i}`].value };
+    })
+    .filter((c) => c.original);
+  if (!chosen.length) return toast("Select at least one translation to save.", "error");
+  if (chosen.some((c) => !c.content.trim())) return toast("A selected translation is empty. Fill it in or untick it.", "error");
+
+  const ok = await confirmDialog({
+    title: replace ? `Replace ${chosen.length} note${chosen.length > 1 ? "s" : ""} with the translation?` : `Save ${chosen.length} translation${chosen.length > 1 ? "s" : ""} as new notes?`,
+    bodyHtml: `<ul>${chosen.map((c) => `<li><strong>${escapeHtml(c.original.title)}</strong> → ${escapeHtml(replace ? c.title || c.original.title : withLanguage(c.title || c.original.title, language))}</li>`).join("")}</ul>
+      <p>${replace
+        ? "The title and content of each note are replaced. The original text stays in the note's version history, and you can undo this right after saving."
+        : "New notes are created in the same folders. Your original notes are not changed."}</p>`,
+    okLabel: replace ? "Replace notes" : "Save notes",
+    danger: replace,
+  });
+  if (!ok) return;
+  setStep("save");
+  const created = [];
+  const before = [];
+  const failed = [];
+  for (const { original, title, content } of chosen) {
+    try {
+      if (replace) {
+        const seen = reviewed.find((n) => n.id === original.id);
+        if (seen && seen.updated_at !== original.updated_at) {
+          throw new StoreError("it was edited after the translation was made. Translate it again.", "stale");
+        }
+        await state.store.updateNote(original.id, { title: title || original.title, content },
+          { changeType: "ai_translate", changeSummary: `AI translation into ${language}` });
+        before.push({ id: original.id, title: original.title, folder: original.folder, tags: [...(original.tags || [])], content: original.content });
+      } else {
+        const note = await state.store.createNote(
+          { title: withLanguage(title || original.title, language), content, folder: original.folder, tags: ["translation", ...(original.tags || [])] },
+          { changeType: "ai_translate", changeSummary: `AI translation of “${original.title}” into ${language}` },
+        );
+        created.push(note.id);
+      }
+    } catch (err) {
+      failed.push(`${original.title}: ${errorMessage(err)}`);
+    }
+  }
+  const done = replace ? before.map((b) => b.id) : created;
+  state.lastSave = !done.length ? null
+    : replace ? { kind: "updated", before, summary: "Undo AI translation" } : { kind: "created", noteIds: created };
+  state.results.delete(state.review.key);
+  state.review = null;
+  await loadNotes();
+  if (failed.length) toast(`${failed.length} translation(s) could not be saved.`, "error");
+  renderSaved(replace
+    ? `Replaced ${done.length} note${done.length === 1 ? "" : "s"} with the ${language} translation.`
+    : `Saved ${done.length} translation${done.length === 1 ? "" : "s"} as new note${done.length === 1 ? "" : "s"}.`, done, failed);
 }
 
 function reviewHeader(title) {
@@ -595,7 +853,7 @@ async function saveDigest(form, sourceNotes) {
       { title, content, folder, tags: normalizeTags(["summary"]) },
       { changeType: "ai_summary", changeSummary: `AI summary of ${sourceNotes.length} note${sourceNotes.length > 1 ? "s" : ""}` },
     );
-    state.lastSave = { kind: "created", noteId: note.id };
+    state.lastSave = { kind: "created", noteIds: [note.id] };
     state.results.delete(state.review.key);
     state.review = null;
     await loadNotes();
@@ -693,7 +951,7 @@ async function applyOrganize() {
       failed.push(`${note.title}: ${errorMessage(err)}`);
     }
   }
-  state.lastSave = { kind: "updated", before };
+  state.lastSave = before.length ? { kind: "updated", before, summary: "Undo AI organisation" } : null;
   state.results.delete(state.review.key);
   state.review = null;
   await loadNotes();
@@ -733,11 +991,12 @@ async function undoLastSave() {
   if (!last) return;
   try {
     if (last.kind === "created") {
-      await state.store.trashNote(last.noteId);
-      toast("Summary note moved to trash", "success");
+      for (const id of last.noteIds) await state.store.trashNote(id);
+      toast(last.noteIds.length > 1 ? "New notes moved to trash" : "New note moved to trash", "success");
     } else {
       for (const b of last.before) {
-        await state.store.updateNote(b.id, { title: b.title, folder: b.folder, tags: b.tags }, { changeType: "restore", changeSummary: "Undo AI organisation" });
+        const patch = { title: b.title, folder: b.folder, tags: b.tags, ...("content" in b ? { content: b.content } : {}) };
+        await state.store.updateNote(b.id, patch, { changeType: "restore", changeSummary: last.summary || "Undo AI change" });
       }
       toast("Changes undone", "success");
     }
@@ -802,6 +1061,8 @@ function wireEvents() {
   els.clearSelection.addEventListener("click", () => { state.selected.clear(); renderList(); renderSelectionBar(); });
   els.summarise.addEventListener("click", () => startAI(ACTIONS.DIGEST));
   els.organise.addEventListener("click", () => startAI(ACTIONS.ORGANIZE));
+  els.study.addEventListener("click", () => startAI(ACTIONS.STUDY));
+  els.translate.addEventListener("click", () => startAI(ACTIONS.TRANSLATE));
 
   els.noteList.addEventListener("change", (e) => {
     const id = e.target.dataset?.select;
@@ -881,9 +1142,9 @@ function wireEvents() {
       case "stop-waiting": return stopWaiting();
       case "retry-ai": return startAI(t.dataset.ai);
       case "regenerate": {
-        const { action, notes, key } = state.review;
+        const { action, notes, key, language } = state.review;
         state.results.delete(key);
-        return runAI(action, notes, key);
+        return runAI(action, notes, key, language);
       }
       case "discard":
         state.review = null;

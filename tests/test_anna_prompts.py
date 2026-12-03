@@ -31,11 +31,28 @@ def test_anna_prompt_schemas_are_strict_objects():
         assert schema["additionalProperties"] is False, action
         assert set(schema["required"]) == set(schema["properties"]), action
         assert spec["instructions"].strip(), action
+        _assert_nested_objects_strict(schema, action)
+
+
+def _assert_nested_objects_strict(schema, where):
+    """OpenAI strict mode needs every nested object closed and fully required."""
+    if schema.get("type") == "object":
+        assert schema.get("additionalProperties") is False, where
+        assert set(schema.get("required", [])) == set(schema.get("properties", {})), where
+        for key, sub in schema.get("properties", {}).items():
+            _assert_nested_objects_strict(sub, f"{where}.{key}")
+    if schema.get("type") == "array":
+        _assert_nested_objects_strict(schema["items"], f"{where}[]")
+
+
+def test_exports_all_anna_actions():
+    data = json.loads(export_anna_prompts.render())
+    assert set(data["actions"]) == {"notes_digest", "organize_notes", "study_pack", "translate_notes"}
 
 
 def test_ai_generate_accepts_multi_note_actions(client):
     # No OPENAI_API_KEY in tests: a known action reaches the AI layer (503),
     # an unknown one would fail validation (422).
-    for action in ("notes_digest", "organize_notes"):
+    for action in ("notes_digest", "organize_notes", "study_pack", "translate_notes"):
         res = client.post("/api/ai/generate", json={"action": action, "text": "N1: buy milk"})
         assert res.status_code == 503, (action, res.status_code)

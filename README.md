@@ -76,12 +76,15 @@ It focuses on one workflow:
 **select notes → AI processing → review → confirm → save**
 
 - Select one note or many, then **Summarise** (one combined summary with key
-  points and action items) or **Suggest organisation** (better titles,
-  folders and tags).
+  points and action items), **Suggest organisation** (better titles,
+  folders and tags), **Study materials** (key points, flashcards and a
+  multiple-choice quiz) or **Translate…** (into any language you type).
 - Nothing is saved automatically. You edit the summary, tick the action
   items to keep, and approve or reject every suggested change field by
   field, then confirm.
-- Originals are never overwritten silently. Summaries become a new note,
+- Originals are never overwritten silently. Summaries, study materials and
+  translations become new notes (a translation can replace the original only
+  if you choose that),
   every change is kept in version history with one-click restore, and the
   last AI change can be undone.
 - Notes are stored with Anna's per-user storage and AI runs on each user's

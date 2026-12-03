@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from services.ai_service import JSON_SCHEMAS, STRUCTURED_SYSTEM_PROMPTS  # noqa: E402
 
 # The structured actions the Anna workflow uses.
-ANNA_ACTIONS = ("notes_digest", "organize_notes")
+ANNA_ACTIONS = ("notes_digest", "organize_notes", "study_pack", "translate_notes")
 
 OUTPUT_PATH = ROOT / "anna-app" / "bundle" / "prompts.json"
 

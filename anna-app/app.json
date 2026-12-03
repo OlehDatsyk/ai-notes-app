@@ -5,7 +5,7 @@
   "category": "productivity",
   "tagline": "AI-powered notes that turn your writing into summaries, action items and organised knowledge.",
   "description": "AI Notes is an intelligent note-taking and organisation application that helps you get more value from your writing.\n\nSelect individual notes or multiple notes and use AI to generate summaries, extract action items, create study materials, translate content and discover better ways to organise your knowledge.\n\nReview AI-generated suggestions before saving changes, keeping you in control of your notes and their content.\n\nThe application is designed to make working with information easier, faster and more productive.",
-  "changelog": "First Anna release: write notes, select one or many, generate a combined summary with key points and action items, or get title/folder/tag suggestions. Review everything before saving; every change is kept in version history.",
+  "changelog": "First Anna release: write notes, select one or many, generate a combined summary with key points and action items, get title/folder/tag suggestions, create study materials (key points, flashcards, quiz) or translate notes into another language. Review everything before saving; every change is kept in version history.",
   "logo_file": "assets/logo.png",
   "screenshots": [
     "https://raw.githubusercontent.com/OlehDatsyk/ai-notes-app/8a2b7577e6cdf5a29ae5927d3ecfff2004bf6817/anna-app/screenshots/01-summary-review.png",

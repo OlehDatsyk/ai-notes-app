@@ -340,3 +340,12 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .selection-actions { width: 100%; }
   .selection-actions .btn { flex: 1 1 auto; }
 }
+
+/* ---------- study materials + translation review ---------- */
+.quiz-options { margin: 6px 0; padding-left: 22px; }
+.quiz-options li { margin: 2px 0; }
+.quiz-options li.correct { font-weight: 600; }
+.badge.correct { color: var(--accent); border-color: var(--accent); }
+label.check-label:has(input[type="radio"]) { align-items: flex-start; }
+label.check-label input[type="radio"] { margin-top: 3px; }
+@media (max-width: 760px) { input[type="radio"] { width: 20px; height: 20px; } }

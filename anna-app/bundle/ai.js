@@ -16,14 +16,24 @@ import { countWords, normalizeTags } from "./util.js";
 export const ACTIONS = Object.freeze({
   DIGEST: "notes_digest",
   ORGANIZE: "organize_notes",
+  STUDY: "study_pack",
+  TRANSLATE: "translate_notes",
 });
 
 export const AI_LIMITS = Object.freeze({
   maxNotes: 20,
   maxInputChars: 40000,
+  // A translation is about as long as its input, so keep the input small
+  // enough for the answer to fit in maxTokens.
+  maxTranslateChars: 12000,
   timeoutMs: 90000,
-  maxTokens: { notes_digest: 1500, organize_notes: 2000 },
+  maxTokens: { notes_digest: 1500, organize_notes: 2000, study_pack: 2500, translate_notes: 6000 },
 });
+
+/** Clean a user-typed target language: letters, spaces and ()- only, max 40 chars. */
+export function cleanLanguage(value) {
+  return String(value ?? "").replace(/[^\p{L}\s()\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+}
 
 export class AIError extends Error {
   constructor(message, code = "ai_error") {
@@ -37,7 +47,7 @@ export class AIError extends Error {
  * Check the selection before spending any AI quota.
  * Returns { usable, skipped } or throws AIError with a user-facing message.
  */
-export function validateSelection(notes) {
+export function validateSelection(notes, maxChars = AI_LIMITS.maxInputChars) {
   if (!Array.isArray(notes) || notes.length === 0) {
     throw new AIError("Select at least one note first.", "empty_selection");
   }
@@ -50,9 +60,9 @@ export function validateSelection(notes) {
     throw new AIError("The selected notes are empty. Add some text to a note before using AI.", "empty_content");
   }
   const total = usable.reduce((sum, n) => sum + String(n.title ?? "").length + String(n.content).length, 0);
-  if (total > AI_LIMITS.maxInputChars) {
+  if (total > maxChars) {
     throw new AIError(
-      `The selection is too long for one AI request (${total.toLocaleString()} of ${AI_LIMITS.maxInputChars.toLocaleString()} characters). Select fewer notes.`,
+      `The selection is too long for one AI request (${total.toLocaleString()} of ${maxChars.toLocaleString()} characters). Select fewer notes.`,
       "input_too_long",
     );
   }
@@ -60,7 +70,7 @@ export function validateSelection(notes) {
 }
 
 /** Label notes N1..Nn and build the text block the model reads. */
-export function buildNotesInput(notes, { folders = [], tags = [] } = {}) {
+export function buildNotesInput(notes, { folders = [], tags = [], language = "" } = {}) {
   const refs = new Map();
   const blocks = notes.map((note, i) => {
     const ref = `N${i + 1}`;
@@ -76,6 +86,8 @@ export function buildNotesInput(notes, { folders = [], tags = [] } = {}) {
     ].join("\n");
   });
   const context = [];
+  const lang = cleanLanguage(language);
+  if (lang) context.push(`Target language: ${lang}`);
   if (folders.length) context.push(`Existing folders: ${folders.join(", ")}`);
   if (tags.length) context.push(`Existing tags: ${tags.join(", ")}`);
   const text = [...(context.length ? [context.join("\n")] : []), ...blocks].join("\n\n");
@@ -190,6 +202,44 @@ function normalizeOrganize(data, refs) {
   return { suggestions, overall_tip: str(data.overall_tip, 600) };
 }
 
+function normalizeStudy(data) {
+  const key_points = (data.key_points || []).map((p) => str(p, 300)).filter(Boolean).slice(0, 12);
+  const flashcards = (data.flashcards || [])
+    .map((f) => ({ question: str(f.question, 300), answer: str(f.answer, 600) }))
+    .filter((f) => f.question && f.answer)
+    .slice(0, 12);
+  const quiz = [];
+  for (const q of data.quiz || []) {
+    const options = [...new Set((q.options || []).map((o) => str(o, 200)).filter(Boolean))];
+    const correct = str(q.correct_answer, 200);
+    // Keep only well-formed questions: 4 distinct options, one of them correct.
+    if (!str(q.question, 300) || options.length !== 4 || !options.includes(correct)) continue;
+    quiz.push({ question: str(q.question, 300), options, correct_answer: correct, explanation: str(q.explanation, 500) });
+    if (quiz.length >= 6) break;
+  }
+  if (!key_points.length && !flashcards.length && !quiz.length) {
+    throw new AIError("The AI did not return any usable study material. Nothing was changed — try again.", "empty_response");
+  }
+  return { key_points, flashcards, quiz };
+}
+
+function normalizeTranslate(data, refs) {
+  const seen = new Set();
+  const translations = [];
+  for (const t of data.translations || []) {
+    const ref = str(t.note_ref, 10).toUpperCase();
+    if (!refs.has(ref) || seen.has(ref)) continue; // ignore unknown or duplicate refs
+    const content = String(t.content ?? "").trim();
+    if (!content) continue;
+    seen.add(ref);
+    translations.push({ note_id: refs.get(ref), title: str(t.title, 200), content: content.slice(0, 30000) });
+  }
+  if (translations.length === 0) {
+    throw new AIError("The AI did not return any usable translations. Nothing was changed — try again.", "empty_response");
+  }
+  return { translations };
+}
+
 function mapHostError(err) {
   const code = err?.code || "";
   if (err instanceof AIError) return err;
@@ -211,8 +261,13 @@ function mapHostError(err) {
  * @returns {Promise<{action, data, usage, model, skipped}>}
  */
 export async function runAction(llm, action, notes, prompts, context = {}) {
-  const { usable, skipped } = validateSelection(notes);
-  const { text, refs } = buildNotesInput(usable, context);
+  const isTranslate = action === ACTIONS.TRANSLATE;
+  if (isTranslate && !cleanLanguage(context.language)) {
+    throw new AIError("Choose a language to translate into.", "no_language");
+  }
+  const { usable, skipped } = validateSelection(notes, isTranslate ? AI_LIMITS.maxTranslateChars : AI_LIMITS.maxInputChars);
+  // Translation needs only the language; folders and tags would just cost tokens.
+  const { text, refs } = buildNotesInput(usable, isTranslate ? { language: context.language } : { ...context, language: "" });
   const request = buildRequest(action, text, prompts);
 
   let reply;
@@ -233,7 +288,11 @@ export async function runAction(llm, action, notes, prompts, context = {}) {
   if (problems.length) {
     throw new AIError("The AI response was missing some fields. Nothing was changed — try again.", "schema_mismatch");
   }
-  const normalized = action === ACTIONS.DIGEST ? normalizeDigest(data) : normalizeOrganize(data, refs);
+  const normalized =
+    action === ACTIONS.DIGEST ? normalizeDigest(data)
+      : action === ACTIONS.STUDY ? normalizeStudy(data)
+        : isTranslate ? normalizeTranslate(data, refs)
+          : normalizeOrganize(data, refs);
   return {
     action,
     data: normalized,
@@ -259,5 +318,29 @@ export function digestToMarkdown(digest, sourceNotes, { includeKeyPoints = true,
     }
   }
   lines.push("", "## Source notes", "", ...sourceNotes.map((n) => `- ${n.title || "Untitled note"}`));
+  return lines.join("\n");
+}
+
+/** Markdown body for a study note built from the approved parts of a study pack. */
+export function studyToMarkdown(pack, sourceNotes, { keyPoints = true, flashcards = pack.flashcards, quiz = pack.quiz } = {}) {
+  const lines = [];
+  if (keyPoints && pack.key_points.length) lines.push("## Key points", "", ...pack.key_points.map((p) => `- ${p}`), "");
+  if (flashcards.length) {
+    lines.push("## Flashcards", "");
+    flashcards.forEach((f, i) => lines.push(`**Q${i + 1}. ${f.question}**`, `A: ${f.answer}`, ""));
+  }
+  if (quiz.length) {
+    lines.push("## Quiz", "");
+    quiz.forEach((q, i) => {
+      lines.push(`**${i + 1}. ${q.question}**`, ...q.options.map((o, j) => `- ${"ABCD"[j]}) ${o}`), "");
+    });
+    lines.push("## Quiz answers", "");
+    quiz.forEach((q, i) => {
+      const letter = "ABCD"[q.options.indexOf(q.correct_answer)];
+      lines.push(`- ${i + 1}: ${letter}) ${q.correct_answer}${q.explanation ? `. ${q.explanation}` : ""}`);
+    });
+    lines.push("");
+  }
+  lines.push("## Source notes", "", ...sourceNotes.map((n) => `- ${n.title || "Untitled note"}`));
   return lines.join("\n");
 }

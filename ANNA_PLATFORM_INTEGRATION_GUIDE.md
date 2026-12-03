@@ -138,7 +138,7 @@ Methods used by AI Notes (all ✅ implemented per the Host API table):
 |---|---|
 | `anna.storage.list({prefix, cursor, limit})` | Enumerate notes / history keys |
 | `anna.storage.get({key})` / `set({key, value})` / `delete({key})` | Read/write one note or one history snapshot |
-| `anna.llm.complete({messages, maxTokens})` | Summaries and organisation suggestions |
+| `anna.llm.complete({messages, maxTokens})` | Summaries, organisation suggestions, study materials and translations |
 | `anna.window.set_title({title})` | Window title |
 | `anna.theme`, `anna.onThemeChange(cb)` | Follow Anna's light/dark theme (SDK ≥ 0.24) |
 
@@ -193,7 +193,7 @@ Decision (security-first, per the brief):
 |---|---|
 | Scaffold (already done for this repo) | `anna-app init <dir> --slug <slug>` |
 | Static checks | `anna-app validate` / `anna-app validate --strict` |
-| Local harness, offline AI | `anna-app dev --mock-llm fixtures/llm-mock-summary.jsonl` (or `llm-mock-organise.jsonl`). CLI 0.1.71 matches `contentIncludes` against `String(args.messages)`, which is `[object Object]` for a message array, so one fixture file can only serve one canned answer: keep one file per AI action |
+| Local harness, offline AI | `anna-app dev --mock-llm fixtures/llm-mock-summary.jsonl` (or `llm-mock-organise.jsonl`, `llm-mock-study.jsonl`, `llm-mock-translate.jsonl`). CLI 0.1.71 matches `contentIncludes` against `String(args.messages)`, which is `[object Object]` for a message array, so one fixture file can only serve one canned answer: keep one file per AI action |
 | Local harness, AI disabled (error-state testing) | `anna-app dev --no-llm` (`anna.llm.complete` fails with `llm_disabled`) |
 | Local harness, real AI on your own quota | `anna-app login --host https://anna.partners` once, then `anna-app dev --slug ai-notes` with no `--mock-llm` / `--no-llm` flag (without `--slug` the CLI registers the dev app under the folder name). `--llm-account <host>` picks a saved account when you have several; `--llm-app-slug` overrides the slug used to register the dev app on the platform |
 | Real APS in local dev | `anna-app dev --slug ai-notes --storage aps` (needs login) |
@@ -229,10 +229,12 @@ The program counts real signed-in Anna users who use an AI feature that
 consumes Anna AI quota, complete the primary task, and get a meaningful
 result. In AI Notes:
 
-* **AI on Anna quota:** every summary/organisation run is one
+* **AI on Anna quota:** every summary, organisation, study-materials or
+  translation run is one
   `anna.llm.complete` call on the user's quota.
 * **Primary task completed:** the workflow ends with the user approving
-  and saving (a new summary note, or accepted title/folder/tag changes).
+  and saving (a new summary, study or translated note, accepted
+  title/folder/tag changes, or a translation that replaces the original).
 * **No artificial usage:** one AI call per explicit click. Results are
   cached for an unchanged selection, so re-opening the review does not
   call the model again. There are no background or automatic calls.

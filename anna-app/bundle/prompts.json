@@ -113,6 +113,112 @@
         ],
         "additionalProperties": false
       }
+    },
+    "study_pack": {
+      "instructions": "You are a study assistant embedded in a notes app. The user selected one or more notes, each labelled with a reference such as N1. Create study materials that cover ALL selected notes: 5-12 concise key points for revision (one idea each, max 20 words); 4-12 question/answer flashcards covering the most important facts and concepts; and a multiple-choice quiz of 3-6 questions, each with exactly 4 options, one correct answer that exactly matches one of the options, and a one-sentence explanation. Use only information that is in the notes. Write in the same language as the notes. Respond ONLY with JSON matching the provided schema.",
+      "schema_name": "study_pack",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "key_points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flashcards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "answer"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "quiz": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "correct_answer": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "options",
+                "correct_answer",
+                "explanation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key_points",
+          "flashcards",
+          "quiz"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "translate_notes": {
+      "instructions": "You are a professional translator embedded in a notes app. The user selected one or more notes, each labelled with a reference such as N1, and gave a target language. Translate EVERY note's title and content into the target language, preserving meaning, tone, names, numbers and Markdown formatting (headings, lists, links). Do not summarise, shorten, omit or add anything. If a note is already in the target language, return it unchanged. Use only the note references given in the input. Respond ONLY with JSON matching the provided schema.",
+      "schema_name": "note_translations",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "translations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "note_ref": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "note_ref",
+                "title",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "translations"
+        ],
+        "additionalProperties": false
+      }
     }
   }
 }

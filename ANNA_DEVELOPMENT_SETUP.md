@@ -114,8 +114,11 @@ packages and takes about a minute.
 
 * `npm run dev` gives canned answers for **Summarise**.
 * `npm run dev:organise` gives canned answers for **Suggest organisation**.
-  (The CLI can only serve one canned answer per fixture file, so there is
-  one file per action.)
+* `npm run dev:study` gives canned answers for **Study materials**.
+* `npm run dev:translate` gives canned answers for **Translate…** (the
+  "translation" is a placeholder text, whatever language you choose).
+* The CLI can only serve one canned answer per fixture file, so there is
+  one file per action.
 * Canned answers are clearly marked `[MOCK RESPONSE - not real AI]`. Never
   use them in screenshots for the Store.
 
@@ -210,5 +213,5 @@ for the full lifecycle.
 | `port 5180 already in use` | An old harness is still running. Close its terminal, or use `npx anna-app dev --port 5181`. |
 | "AI Notes runs inside Anna. Open it from your Anna dashboard…" message | You opened `bundle/index.html` directly. Use `npm run dev` and <http://localhost:5180/>. |
 | "AI is not available in this environment" | You started with `--no-llm`, or you are not logged in for real AI. |
-| Summarise shows the organise answer (or the other way round) | You started the wrong mock; use `npm run dev` for Summarise and `npm run dev:organise` for Suggest organisation. |
+| An action shows another action's answer, or "missing some fields" | You started the wrong mock. Each action has its own script: `dev` (Summarise), `dev:organise`, `dev:study`, `dev:translate`. |
 | `prompts.json is out of date` test failure | Run `python scripts/export_anna_prompts.py`. |

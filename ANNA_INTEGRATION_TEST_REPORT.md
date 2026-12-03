@@ -1,6 +1,7 @@
 # AI Notes on Anna: integration test report
 
-Test date: 2 December 2026. Tested on Windows 11 with Node 24.20, Python 3.12,
+Test date: 2 December 2026; study materials and translation added and tested
+on 3 December 2026. Tested on Windows 11 with Node 24.20, Python 3.12,
 `@anna-ai/cli` 0.1.71 and its local runtime `anna-app-runtime-local` 0.2.0a41.
 
 **Summary.** Everything that can run without an Anna account passed. The
@@ -14,7 +15,7 @@ storage (§0b). No test was marked as passed unless it was actually run.
 ## 0. Real Anna AI (local harness, owner's developer account)
 
 Started with `npm run dev:real` (`anna-app dev --slug ai-notes`), logged in to
-`https://anna.partners`. 4 real AI requests in total, all successful:
+`https://anna.partners`. 6 real AI requests in total, all successful:
 
 | Request | Notes | Time | Anna AI quota used | Result |
 |---|---|---|---|---|
@@ -22,6 +23,8 @@ Started with `npm run dev:real` (`anna-app dev --slug ai-notes`), logged in to
 | Suggest organisation | 3 | ~3.5 s | 1.18 CU | 3 suggestions (title, folder, 3 tags each), valid references |
 | Summarise (screenshot run) | 2 | ~4 s | not recorded | Summary, 8 key points, 2 action items with owners |
 | Suggest organisation (screenshot run) | 3 | ~4 s | not recorded | Valid suggestions for all 3 notes |
+| Study materials (3 Dec) | 1 | ~5 s | not recorded | 6 key points, 4 flashcards, 3 quiz questions; every quiz answer was one of its 4 options. Saved with 1 flashcard unticked: the new note held exactly the approved parts plus an answer key. |
+| Translate into Ukrainian (3 Dec) | 1 | ~5 s | not recorded | Title and content translated, line breaks kept. Saved as a new note "… (Ukrainian)" tagged #translation; **Undo** moved it to Trash. |
 
 The model reported by Anna was `google/gemini-3-flash-preview`. It returned
 pretty-printed JSON, which the parser accepted. The Store screenshots in
@@ -42,6 +45,7 @@ the dashboard launcher (icon and name came from the synced listing).
 | Save → confirm dialog → saved | The `<dialog>` confirmation works inside Anna's sandboxed iframe. The summary note was created and the source notes were unchanged. |
 | Reload the whole Anna page | All 4 notes were still there: persistence in Anna storage confirmed. |
 | Note previews | Found a problem and fixed it (draft rev 4): previews were cut mid-word without "…". |
+| Draft rev 5 (3 Dec): study materials and translation | Hosted Anna served the new bundle: selecting a note showed **Translate…**, **Study materials**, **Suggest organisation** and **Summarise**, and the language dialog opened inside the sandbox. It was cancelled, so no AI request was made in hosted Anna. |
 
 Not exercised in hosted Anna: organisation suggestions (exercised with real
 AI in the local harness, §0), opening the app from Anna chat via
@@ -51,9 +55,9 @@ AI in the local harness, §0), opening the app from Anna chat via
 
 | Suite | Command | Result |
 |---|---|---|
-| Web app backend (FastAPI) | `python -m pytest` (project root) | **35 passed**. Before this work, 1 of 32 failed: deleting a folder deleted its notes. Fixed in `models.py`; see audit §6.1. |
+| Web app backend (FastAPI) | `python -m pytest` (project root) | **36 passed**. Before this work, 1 of 32 failed: deleting a folder deleted its notes. Fixed in `models.py`; see audit §6.1. |
 | Prompt export is current; new AI actions are wired | `tests/test_anna_prompts.py` (part of the 35) | **Passed** |
-| Anna bundle: storage, history, AI workflow | `npm test` in `anna-app/` (vitest and the official `mountBundle` harness) | **30 passed** |
+| Anna bundle: storage, history, AI workflow | `npm test` in `anna-app/` (vitest and the official `mountBundle` harness) | **39 passed** (9 new for study materials and translation: request shape and token budget, language cleaning, no AI call without a language, smaller input limit, dropping malformed quiz questions and unknown or duplicate note references, Markdown output) |
 | Manifest and bundle checks used by Anna on upload | `npm run validate` (`anna-app validate --strict`) | **Passed** |
 
 The bundle tests mount the app's host API with the official
@@ -96,6 +100,21 @@ organisation mock fixture referred to the wrong notes, and one mock fixture
 could not serve both AI actions (a CLI matching limit, documented in the
 platform guide §8).
 
+**Study materials and translation (3 December).** Besides the real-AI runs
+in §0, the save paths were checked with the new mock fixtures
+(`npm run dev:study`, `npm run dev:translate`):
+
+| Step | Observed |
+|---|---|
+| Translate… | A dialog asks for the language (free text with suggestions). Enter confirms; Cancel sends nothing. The processing screen says "Translating 1 note into French…". |
+| Review translation | Each note has an include checkbox and editable title and content. "Save as new notes" is the default. |
+| Replace the original note → confirm | The confirmation is shown as a destructive (red) action and lists each note. The note's title and content were replaced and recorded as `ai_translate` in its history. |
+| Undo | The original title and content came back. History: `create → ai_translate → restore`. |
+| Window 420 px wide with 5 selection-bar buttons | Buttons wrap onto two rows, no horizontal scroll. |
+
+If a note is edited after it was translated, "Replace" refuses to
+overwrite it and asks for a new translation.
+
 ## 3. Requested test cases
 
 | # | Test case | Status | Evidence / notes |
@@ -128,6 +147,7 @@ the Render deploy. **0 failed.**
 | Item | Blocked by | How to do it |
 |---|---|---|
 | Organisation suggestions inside hosted Anna | Not run, to save quota (already verified with real AI locally) | Select notes → Suggest organisation |
+| Study materials and translation with AI inside hosted Anna | Not run, to save quota (verified with real AI locally, §0; the hosted draft rev 5 shows the buttons and the language dialog) | Select notes → Study materials, or Translate… |
 | Opening AI Notes from Anna chat | Not run | Ask Anna chat to "open my notes"; the manifest's `system_prompt_addendum` tells it to call `open_app_view` |
 | Two-user isolation on real Anna | Two Anna accounts | Install the draft with each account and confirm that each sees only its own notes |
 | Mobile shell | `ui.form_factors` does not declare `"mobile"` yet (deliberate, see platform guide §4) | — |
@@ -140,13 +160,15 @@ the Render deploy. **0 failed.**
   commit-pinned GitHub URLs of `anna-app/screenshots/`. Still to do: fill in
   the homepage, support and privacy URLs if you have them; none were
   invented. Cut version 1.0.0 and submit for review only when you decide to.
-* **Listing text vs. features:** the description promises "create study
-  materials" and "translate content". The Anna version does not do either
-  yet (the web app does). Anna's review checks that the listing copy matches
-  observed behaviour, so either adjust the text or add those actions before
-  submitting.
+* **Listing text vs. features:** resolved on 3 December. The description
+  promises "create study materials" and "translate content", and the Anna
+  version now does both (draft rev 5; rev 6 also tells Anna chat about the
+  new actions in the manifest). The changelog in `app.json` says so too. The 5 Store screenshots show summary and organisation only. Adding a
+  real-AI screenshot of each new feature is optional but would help
+  reviewers.
 * **Test data in your Anna account:** the hosted test created 3 example notes
-  and 1 summary note in your own AI Notes storage. Delete them in the app
+  and 1 summary note in your own AI Notes storage (the 3 December check
+  added nothing). Delete them in the app
   (Move to trash → Delete forever) if you don't want them.
 * **Stray draft:** a second empty draft app `anna-app` (id 1113, no
   versions) was registered by mistake when the local harness was first
