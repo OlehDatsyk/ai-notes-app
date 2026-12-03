@@ -482,3 +482,13 @@ kbd {
   .mobile-only { display: inline-flex; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Phones: the dashboard top bar used to be wider than the screen (489px at 390px). */
+@media (max-width: 640px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .search-bar { min-width: 0; }
+  .search-kbd { display: none; }
+  #sortSelect { max-width: 140px; font-size: 13px; }
+  .content-header { padding: 20px 16px 8px; }
+  .notes-grid { padding: 12px 16px 32px; grid-template-columns: 1fr; }
+}

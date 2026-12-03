@@ -8,7 +8,7 @@
  */
 (function () {
   const shell = document.querySelector(".editor-shell");
-  const noteId = shell.dataset.noteId;
+  let noteId = shell.dataset.noteId;
 
   const els = {
     titleInput: document.getElementById("titleInput"),
@@ -42,6 +42,10 @@
     aiCopyBtn: document.getElementById("aiCopyBtn"),
     aiLoading: document.getElementById("aiLoading"),
     aiLoadingLabel: document.getElementById("aiLoadingLabel"),
+    statusBanner: document.getElementById("statusBanner"),
+    statusBannerText: document.getElementById("statusBannerText"),
+    restoreBtn: document.getElementById("restoreBtn"),
+    deleteForeverBtn: document.getElementById("deleteForeverBtn"),
   };
 
   const state = {
@@ -92,6 +96,7 @@
       updateStats(note);
       updateFavoriteButton();
       updatePinButton();
+      renderStatus();
       if (els.folderSelect.options.length) els.folderSelect.value = note.folder_id || "";
     } catch (err) {
       Toast.error("Could not load note: " + err.message);
@@ -113,14 +118,54 @@
     els.pinBtn.style.opacity = state.isPinned ? "1" : "0.5";
   }
 
+  // Archived and trashed notes can be opened from the dashboard; without this
+  // banner there was no way to bring them back or delete them for good.
+  function renderStatus() {
+    const status = state.note?.status || "active";
+    els.statusBanner.hidden = status === "active";
+    els.statusBannerText.textContent = status === "deleted"
+      ? "This note is in the Trash."
+      : "This note is archived.";
+    els.deleteForeverBtn.hidden = status !== "deleted";
+    els.moreMenu.querySelector('[data-action="archive"]').hidden = status === "archived";
+    els.moreMenu.querySelector('[data-action="delete"]').hidden = status === "deleted";
+  }
+
+  // A blank /editor page has no note yet: the first save creates it.
+  let creating = null;
+  async function ensureNote() {
+    if (noteId) return noteId;
+    if (!creating) {
+      creating = API.createNote({
+        title: els.titleInput.value.trim() || "Untitled Note",
+        content: els.contentTextarea.value,
+        folder_id: els.folderSelect.value || null,
+        tag_names: state.tags,
+      }).then((note) => {
+        noteId = note.id;
+        shell.dataset.noteId = note.id;
+        state.note = note;
+        history.replaceState(null, "", `/editor/${note.id}`);
+        return note.id;
+      }).finally(() => { creating = null; });
+    }
+    return creating;
+  }
+
+  function requireNote() {
+    if (noteId) return true;
+    Toast.error("Write something first, then try again.");
+    return false;
+  }
+
   // ---------------------------------------------------------------------
   // Autosave
   // ---------------------------------------------------------------------
   const saveNow = debounce(async () => {
-    if (!noteId) return;
     els.saveIndicator.textContent = "Saving...";
     els.saveIndicator.className = "save-indicator saving";
     try {
+      await ensureNote();
       const payload = {
         title: els.titleInput.value.trim() || "Untitled Note",
         content: els.contentTextarea.value,
@@ -191,6 +236,7 @@
   // ---------------------------------------------------------------------
   function wireNoteActions() {
     els.favoriteBtn.addEventListener("click", async () => {
+      if (!requireNote()) return;
       try {
         const result = await API.toggleFavorite(noteId);
         state.isFavorite = result.is_favorite;
@@ -200,11 +246,28 @@
     });
 
     els.pinBtn.addEventListener("click", async () => {
+      if (!requireNote()) return;
       try {
-        state.isPinned = !state.isPinned;
-        await API.updateNote(noteId, { is_pinned: state.isPinned });
+        const note = await API.updateNote(noteId, { is_pinned: !state.isPinned });
+        state.isPinned = note.is_pinned;
         updatePinButton();
         Toast.success(state.isPinned ? "Note pinned" : "Note unpinned");
+      } catch (err) { Toast.error(err.message); }
+    });
+
+    els.restoreBtn.addEventListener("click", async () => {
+      try {
+        state.note = await API.restoreNote(noteId);
+        renderStatus();
+        Toast.success("Note restored");
+      } catch (err) { Toast.error(err.message); }
+    });
+
+    els.deleteForeverBtn.addEventListener("click", async () => {
+      if (!confirm("Delete this note forever? This cannot be undone.")) return;
+      try {
+        await API.deleteNoteForever(noteId);
+        window.location.href = "/";
       } catch (err) { Toast.error(err.message); }
     });
 
@@ -217,6 +280,7 @@
       const action = e.target.dataset.action;
       if (!action) return;
       els.moreMenu.hidden = true;
+      if (!requireNote()) return;
       try {
         if (action === "duplicate") {
           const copy = await API.duplicateNote(noteId);
@@ -253,6 +317,7 @@
   // ---------------------------------------------------------------------
   function wireHistory() {
     els.historyBtn.addEventListener("click", async () => {
+      if (!requireNote()) return;
       try {
         const history = await API.getHistory(noteId);
         els.historyList.innerHTML = history.length ? history.map((h) => `
@@ -284,7 +349,7 @@
   async function checkAiConfig() {
     try {
       const health = await API.get("/health");
-      els.aiConfigHint.textContent = health.ai_configured ? "" : "Set OPENAI_API_KEY to enable";
+      els.aiConfigHint.textContent = health.ai_configured ? "" : "AI is turned off on this server.";
     } catch (_) { /* ignore */ }
   }
 
@@ -295,7 +360,7 @@
       if (json.summary) html += `<p><strong>${escapeHtml(json.summary)}</strong></p>`;
       if (json.attendees?.length) html += `<p><em>Attendees: ${json.attendees.map(escapeHtml).join(", ")}</em></p>`;
       if (json.decisions?.length) html += `<p><em>Decisions:</em></p><ul>${json.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>`;
-      html += `<ul>${items.map((i) => `<li><strong>${escapeHtml(i.task)}</strong>${i.owner ? ` - ${escapeHtml(i.owner)}` : ""}${i.due_date ? ` (due ${escapeHtml(i.due_date)})` : ""} <em>[${i.priority}]</em></li>`).join("")}</ul>`;
+      html += `<ul>${items.map((i) => `<li><strong>${escapeHtml(i.task)}</strong>${i.owner ? ` - ${escapeHtml(i.owner)}` : ""}${i.due_date ? ` (due ${escapeHtml(i.due_date)})` : ""} ${i.priority ? ` <em>[${escapeHtml(i.priority)}]</em>` : ""}</li>`).join("")}</ul>`;
       return html;
     }
     if (action === "key_points" || action === "study_notes") {
@@ -310,8 +375,8 @@
       return (json.questions || []).map((q, idx) => `
         <div class="quiz-q">
           <div><strong>${idx + 1}. ${escapeHtml(q.question)}</strong></div>
-          ${q.options.map((o) => `<div class="opt ${o === q.correct_answer ? "correct" : ""}">${escapeHtml(o)}</div>`).join("")}
-          <div class="muted">${escapeHtml(q.explanation)}</div>
+          ${(q.options || []).map((o) => `<div class="opt ${o === q.correct_answer ? "correct" : ""}">${escapeHtml(o)}</div>`).join("")}
+          ${q.explanation ? `<div class="muted">${escapeHtml(q.explanation)}</div>` : ""}
         </div>
       `).join("");
     }

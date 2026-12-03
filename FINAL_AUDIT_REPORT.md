@@ -52,6 +52,14 @@ No **Critical** problems were found.
 | 17 | In screenshot 06 the "Flashcards" heading is slightly clipped at the top. | Listing | Low | Open (accepted, to avoid another AI run) |
 | 18 | The OpenAI key in the local `.env` was printed to a terminal in an earlier session. It was never committed. | Secrets | Low | **Open**: rotate the key (owner action) |
 | 19 | Version 1.0.0 (under review) does not contain fixes 2, 3, 10 and 11. They are in draft revision 8. | Anna versions | Medium | **Fixed**: 1.0.1 cut from draft rev 8 and made the review candidate (review restarted) |
+| 20 | Web editor page never loaded its shared helper script, so it crashed on load ("debounce is not defined"). Editing, auto-save, tags, history and the menu did nothing on the live site. | Web app | High | **Fixed** (3 Dec 2026) |
+| 21 | Dialogs and menus with the `hidden` attribute were still shown, because a CSS `display` rule overrode it. The "New folder" dialog appeared on every page load, and Create and Cancel could not close it. | Web app | High | **Fixed** |
+| 22 | Hostile tag names could break out of HTML attributes (`escapeHtml` did not escape quotes). Markdown preview turned `javascript:` links into clickable links. Folder colours were written into `style` attributes unchecked. | Web app security | High | **Fixed**: quotes escaped; only http(s)/mailto links; colours must be hex (422 otherwise) |
+| 23 | Typing "/" anywhere on the dashboard, even in the folder-name box, jumped to search and swallowed the key. | Web app | Medium | **Fixed** |
+| 24 | Archived and trashed notes could not be restored or deleted for good from the website. The server supported both; the UI had no buttons. | Web app | Medium | **Fixed**: banner with "Restore note" and "Delete forever" |
+| 25 | A blank `/editor` page never saved what was typed. | Web app | Medium | **Fixed**: the first save creates the note |
+| 26 | On phones (390 px) the dashboard and editor top bars were wider than the screen (489 px and 605 px). | Web app | Medium | **Fixed** |
+| 27 | Smaller issues:<ul><li>deleting the open folder left its name as the page title;</li><li>sorting did not go back to page 1;</li><li>the folder dialog had no Escape key;</li><li>double-clicking Create could send two requests;</li><li>pinning showed the wrong state after an error;</li><li>no site icon (404);</li><li>the "AI off" message told visitors to edit a `.env` file.</li></ul> | Web app | Low | **Fixed** |
 
 ---
 

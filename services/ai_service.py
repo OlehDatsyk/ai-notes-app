@@ -456,7 +456,7 @@ def run_ai_action(
     """
     if not settings.ai_enabled:
         raise AIServiceError(
-            "AI features are not configured. Set OPENAI_API_KEY in your .env file to enable them."
+            "AI features are turned off on this server."  # the startup log tells the operator to set OPENAI_API_KEY
         )
 
     client = get_client()
@@ -529,7 +529,7 @@ async def stream_ai_action(action: str, text: str, target_language: Optional[str
     """
     if not settings.ai_enabled:
         raise AIServiceError(
-            "AI features are not configured. Set OPENAI_API_KEY in your .env file to enable them."
+            "AI features are turned off on this server."  # the startup log tells the operator to set OPENAI_API_KEY
         )
     if action in STRUCTURED_ACTIONS:
         raise AIServiceError(f"Action '{action}' produces structured output and cannot be streamed as text.")

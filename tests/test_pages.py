@@ -53,3 +53,25 @@ def test_hidden_attribute_always_wins_in_css(client):
 def test_pages_credit_the_author(client):
     assert "Made by" in client.get("/").text
     assert "Oleh Datsyk" in client.get("/settings").text
+
+
+def test_folder_colour_must_be_a_hex_colour(client):
+    # The colour is written into a style attribute on the dashboard, so a
+    # value like '"onclick=…' must be refused.
+    bad = client.post("/api/folders", json={"name": "Bad", "color": '"onclick=alert(1)//'})
+    assert bad.status_code == 422
+    good = client.post("/api/folders", json={"name": "Good", "color": "#2F6B4F"})
+    assert good.status_code == 201
+    assert client.put(f"/api/folders/{good.json()['id']}", json={"color": "red;x"}).status_code == 422
+
+
+def test_editor_can_restore_and_delete_forever(client):
+    # Archived and trashed notes open in the editor; it needs these controls.
+    html = client.get("/editor/some-id").text
+    for element_id in ("statusBanner", "restoreBtn", "deleteForeverBtn"):
+        assert f'id="{element_id}"' in html
+
+
+@pytest.mark.parametrize("path", ["/", "/editor", "/settings"])
+def test_pages_have_an_icon(client, path):
+    assert 'rel="icon"' in client.get(path).text

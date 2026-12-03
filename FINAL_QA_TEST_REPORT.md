@@ -108,7 +108,31 @@ All AI runs used the developer's own account and real requests. No fake users, f
 | R5 | Web app after merge to `main` | Render deploy of `aa60dfe` succeeded with the patched packages (FastAPI 0.165.0, Starlette 1.10.0). Live `/`, `/editor`, `/settings`, `/api/notes`, `/static/css/style.css` → 200 | PASS |
 | R6 | Privacy URL in the listing | `privacy_url` synced; Console Listing shows `https://github.com/OlehDatsyk/ai-notes-app/blob/main/PRIVACY.md` (200) | PASS |
 
-## 7. Test data left in the developer's Anna account
+## 7. Web app click-through (3 Dec 2026, after the fixes)
+
+A Playwright script used the website the way a person would, on a fresh local database with AI turned off. It ran 35 steps:
+
+* **Folder dialog:** opening it, Cancel, Create, Enter, Escape, clicking outside, and typing "/" in the name.
+* **Notes:**
+  * new note and auto-save;
+  * tags and folder;
+  * Markdown preview;
+  * favorite and pin;
+  * history open, close and restore;
+  * duplicate, archive and trash.
+* **Trash and Archive:** restore, and Delete forever.
+* **Dashboard:** views and counts, search, tag and folder filters, folder delete, sort, the "/" shortcut and the theme switch.
+* **Other pages:** blank `/editor` saving, and the Settings page.
+* **Phone size:** 390 px wide on all three pages.
+* **Hostile input:** tags, titles, links and colours.
+
+| Result | Detail | Status |
+|---|---|---|
+| All 35 steps | No page errors. The only console message is the expected 503 from clicking an AI button while AI is off ("AI features are turned off on this server.") | PASS |
+| Same script before the fixes | It failed on:<ul><li>the folder dialog not closing;</li><li>"/" being swallowed;</li><li>blank `/editor` not saving;</li><li>phone overflow (489 px / 605 px);</li><li>hostile tag text breaking out of attributes.</li></ul> | (baseline) |
+| Backend tests | `51 passed` (9 new: helper script order, `[hidden]` rule, credit, colour validation, restore controls, icon) | PASS |
+
+## 8. Test data left in the developer's Anna account
 
 * 3 example notes;
 * 1 summary note;
