@@ -106,7 +106,7 @@ reasoning).
 | [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md) | Final independent audit: problems found, severity, what was fixed |
 | [FINAL_QA_TEST_REPORT.md](FINAL_QA_TEST_REPORT.md) | Final test results (PASS / FAIL / NOT TESTED / BLOCKED) with evidence |
 | [ANNA_FOUNDING_BUILDER_READINESS.md](ANNA_FOUNDING_BUILDER_READINESS.md) | Founding Builder Program rules and what this app still needs |
-| [PRIVACY.md](PRIVACY.md) | Privacy policy of the Anna app (draft until the owner approves it) |
+| [PRIVACY.md](PRIVACY.md) | Privacy policy of the Anna app (published; linked from the Anna Store listing) |
 | [ANNA_INTEGRATION_TEST_REPORT.md](ANNA_INTEGRATION_TEST_REPORT.md) | Earlier, dated integration test record (superseded) |
 
 Quick start (Node.js 22+):
