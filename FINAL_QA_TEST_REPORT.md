@@ -105,6 +105,8 @@ All AI runs used the developer's own account and real requests. No fake users, f
 | R2 | Publish with zero required Executas | Possible only after approval | BLOCKED |
 | R3 | Listing sync (6 screenshots, homepage, support) | Applied with owner approval: `✓ apps/ai-notes: metadata synced`, `shots: 6 uploaded`. Console shows the homepage and support URLs; all 6 CDN screenshot URLs return 200 `image/webp` | PASS |
 | R4 | Cut 1.0.1 and switch the review candidate | `cut immutable version 1.0.1 (version_id=3172)`; `submit-review` → `under review: v1.0.1`; Console: "v1.0.1 is pinned for this review" | PASS |
+| R4b | Cut 1.0.2 (draft rev 9: author credit) and switch the review candidate | `cut immutable version 1.0.2 (version_id=3173)`; `submit-review` → `under review: v1.0.2` | PASS |
+| R7 | Live website after PR #3 | Live checks: folder dialog hidden on load; Cancel closes; Create adds the folder and closes; credit shown; editor auto-saves; editor menu opens; no page errors. Test note and folder deleted afterwards | PASS |
 | R5 | Web app after merge to `main` | Render deploy of `aa60dfe` succeeded with the patched packages (FastAPI 0.165.0, Starlette 1.10.0). Live `/`, `/editor`, `/settings`, `/api/notes`, `/static/css/style.css` → 200 | PASS |
 | R6 | Privacy URL in the listing | `privacy_url` synced; Console Listing shows `https://github.com/OlehDatsyk/ai-notes-app/blob/main/PRIVACY.md` (200) | PASS |
 

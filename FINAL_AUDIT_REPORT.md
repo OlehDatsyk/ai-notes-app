@@ -2,7 +2,7 @@
 
 Date: 3 December 2026
 Branch: `feat/anna-integration`
-Anna app: `ai-notes` (app id 1114). Version **1.0.1** (version id 3172) is the review candidate, status **pending review**. It replaced 1.0.0 (version id 3171) as the review candidate on 3 Dec 2026, with the owner's approval.
+Anna app: `ai-notes` (app id 1114). Version **1.0.2** (version id 3173) is the review candidate, status **pending review**. It was cut from draft revision 9 (all fixes plus the author credit). It replaced 1.0.1 (3172), which had replaced 1.0.0 (3171), on 3 Dec 2026, with the owner's approval.
 
 This audit was done independently of the earlier integration work. It covers:
 
@@ -89,7 +89,7 @@ Sources: the Anna developer docs (manifest, UI runtime, host-api-llm, storage, v
 | Listing | Name "AI Notes", slug `ai-notes`, category Productivity, tagline, description and logo are set. 5 screenshots (GitHub raw URLs at commit 8a2b757). No homepage, support, privacy or cover. | Required fields complete. Problems 7, 8, 15 |
 | Executas | None, by design (bundle-only). Console warning shown. | Problem 9 |
 | UI Runtime | Enabled; entry `index.html`; format `static-spa`; view `main`, min 360×480, default 1040×680, max 1920×1200; resizable, movable, single instance. Matches `manifest.json`. | OK |
-| Versions | Working draft rev 8 (bundle ready); v1.0.1 review candidate (v1.0.0 kept, not in review), both unpublished; `anna-app validate` and Console Validate both report valid. | OK. Problem 19 |
+| Versions | Working draft rev 9 (bundle ready); v1.0.2 review candidate (v1.0.0 and v1.0.1 kept, not in review), all unpublished; `anna-app validate` and Console Validate both report valid. | OK. Problem 19 |
 
 Manifest: schema 4 (current). `ui.bundle.external_origins` is empty. `form_factors` is not set, so Anna uses the default (desktop). Mobile is not declared and was not tested on a phone.
 
@@ -153,7 +153,7 @@ Critical issues fixed: none were found. High issues fixed: 2, 3, 4. High issue 1
 * `anna-app/tests/ai.test.js`: tests for the hosted error codes and the token caps.
 * `anna-app/tests/util.test.js` (new): XSS tests for the Markdown renderer. 58 bundle tests in total.
 * `anna-app/package.json`: vitest 4.1.12, which fixes the npm audit findings.
-* `anna-app/app.json`: homepage and support URLs, 6 local screenshots and the 1.0.1 changelog. Synced to Anna on 3 Dec 2026.
+* `anna-app/app.json`: homepage and support URLs, 6 local screenshots and the 1.0.2 changelog. Synced to Anna on 3 Dec 2026.
 * `anna-app/screenshots/06-…`, `07-…`: new real screenshots.
 * `requirements.txt`: patched versions; pip-audit is clean.
 * `main.py`:

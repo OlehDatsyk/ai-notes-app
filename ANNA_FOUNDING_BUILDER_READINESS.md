@@ -41,7 +41,7 @@ The tier table and the deadline in the owner's brief match the forum (checked 3 
 | Developer access and Developer Terms | **Met** | The developer account exists and has submitted an app. |
 | App built on Anna with a real main function | **Met** | Summarise, Suggest organisation, Study materials and Translate each use `anna.llm.complete` and return a result the user reviews and saves. |
 | Main function is a Qualified App Run for a bundle-only app | **Likely met** | Each feature is an `llm.complete` call by the signed-in user with a meaningful result (topic 351). Only opening the app, or adding example notes, does **not** count. |
-| Approved | **Not yet** | 1.0.1 is pending review (submitted 3 Dec 2026; it replaced 1.0.0). Reviews take up to 5 business days; results are sent on Mondays and Thursdays. |
+| Approved | **Not yet** | 1.0.2 is pending review (submitted 3 Dec 2026; it replaced 1.0.0 and 1.0.1). Reviews take up to 5 business days; results are sent on Mondays and Thursdays. |
 | Published in the Marketplace | **Not yet** | After approval, the developer must publish (`anna-app apps release <version>` or Console → Versions → Publish). |
 | Publishing with zero Executas | **Uncertain** | The Console shows "At least one required Executa is needed before publishing". Validate and the submit precheck accept the app, and topic 351 says bundle-only apps count. This will only be confirmed at publish time. |
 | 200 Qualified MAU in one calendar month before 31 Mar 2027 | **Not met** | **0 today.** The Console Analytics page shows zeros. All runs so far were by the developer account, which does not count. |
@@ -53,7 +53,7 @@ The tier table and the deadline in the owner's brief match the forum (checked 3 
 
 ## Timeline (if review passes)
 
-Version 1.0.1 was submitted on Thursday 3 December 2026. Up to 5 business days, with results sent on Mondays and Thursdays, means a result by about 10–14 December 2026 (not guaranteed). That leaves at most **3½ calendar months** to reach 200 Qualified MAU in a single month:
+Version 1.0.2 was submitted on Thursday 3 December 2026. Up to 5 business days, with results sent on Mondays and Thursdays, means a result by about 10–14 December 2026 (not guaranteed). That leaves at most **3½ calendar months** to reach 200 Qualified MAU in a single month:
 
 * December (partly)
 * January
