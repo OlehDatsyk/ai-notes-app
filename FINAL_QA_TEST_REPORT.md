@@ -85,8 +85,8 @@ All AI runs used the developer's own account and real requests. No fake users, f
 | S2 | Every `innerHTML` value is escaped or constant | Manual code review of `app.js` | PASS |
 | S3 | No external network requests | `external_origins: []`; code review | PASS |
 | S4 | Two different Anna users cannot see each other's notes | Needs a second real Anna account. Anna separates storage per user by design, and the app sends no user ID | BLOCKED |
-| S5 | Web app (Render) `/api/ai/*` is protected | It is **not**: no login. See audit problem 1 | FAIL (open, owner action) |
-| S6 | Debug is off by default | `test_debug_is_off_unless_explicitly_enabled` | PASS (code). Render still runs the old code until merge |
+| S5 | Web app (Render) `/api/ai/*` cannot spend OpenAI credit | Live `POST /api/ai/generate` → `503 {"detail":"AI features are not configured…"}`; health `ai_configured:false`. The notes API still has no login (audit problem 1) | PASS (key removed); login NOT TESTED / not built |
+| S6 | Debug is off by default | `test_debug_is_off_unless_explicitly_enabled` | PASS. Live after merge (deploy of `aa60dfe` succeeded): health `"environment":"production"`; a missing note returns a plain JSON 404 with no traceback |
 
 ## 5. UX and layout
 
@@ -105,6 +105,8 @@ All AI runs used the developer's own account and real requests. No fake users, f
 | R2 | Publish with zero required Executas | Possible only after approval | BLOCKED |
 | R3 | Listing sync (6 screenshots, homepage, support) | Applied with owner approval: `✓ apps/ai-notes: metadata synced`, `shots: 6 uploaded`. Console shows the homepage and support URLs; all 6 CDN screenshot URLs return 200 `image/webp` | PASS |
 | R4 | Cut 1.0.1 and switch the review candidate | `cut immutable version 1.0.1 (version_id=3172)`; `submit-review` → `under review: v1.0.1`; Console: "v1.0.1 is pinned for this review" | PASS |
+| R5 | Web app after merge to `main` | Render deploy of `aa60dfe` succeeded with the patched packages (FastAPI 0.165.0, Starlette 1.10.0). Live `/`, `/editor`, `/settings`, `/api/notes`, `/static/css/style.css` → 200 | PASS |
+| R6 | Privacy URL in the listing | `privacy_url` synced; Console Listing shows `https://github.com/OlehDatsyk/ai-notes-app/blob/main/PRIVACY.md` (200) | PASS |
 
 ## 7. Test data left in the developer's Anna account
 
