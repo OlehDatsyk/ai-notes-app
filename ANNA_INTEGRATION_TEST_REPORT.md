@@ -12,6 +12,13 @@ been uploaded to Anna, installed as `0.0.0-draft` on the owner's account, and
 **tested inside the hosted Anna dashboard** with real Anna AI and real Anna
 storage (§0b). No test was marked as passed unless it was actually run.
 
+**Review status (3 December 2026).** With the owner's approval, draft rev 6
+(commit `e85a973`) was cut as the immutable version **1.0.0** (version id
+3171) and submitted for review. Anna reports the app as `pending_review`
+(Developer Console: "In review"). It is **not approved or published**.
+After approval, it goes live only when the owner runs
+`anna-app apps release 1.0.0` or presses *Publish* in the Console.
+
 ## 0. Real Anna AI (local harness, owner's developer account)
 
 Started with `npm run dev:real` (`anna-app dev --slug ai-notes`), logged in to
@@ -159,7 +166,11 @@ the Render deploy. **0 failed.**
   synced from `app.json`, including 5 real-AI screenshots, served from
   commit-pinned GitHub URLs of `anna-app/screenshots/`. Still to do: fill in
   the homepage, support and privacy URLs if you have them; none were
-  invented. Cut version 1.0.0 and submit for review only when you decide to.
+  invented. Version 1.0.0 was cut and submitted for review on 3 December
+  2026 (status `pending_review`). Wait for Anna's decision. If reviewers ask
+  for changes: fix them, `apps push`, cut a new version (e.g. 1.0.1), and
+  run `apps submit-review` again, because versions cut after submission
+  are not part of the current review round.
 * **Listing text vs. features:** resolved on 3 December. The description
   promises "create study materials" and "translate content", and the Anna
   version now does both (draft rev 5; rev 6 also tells Anna chat about the
