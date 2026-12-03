@@ -103,7 +103,11 @@ reasoning).
 | [ANNA_DEVELOPMENT_SETUP.md](ANNA_DEVELOPMENT_SETUP.md) | Beginner guide: install, run locally with mock or real AI, test, publish |
 | [ANNA_PLATFORM_INTEGRATION_GUIDE.md](ANNA_PLATFORM_INTEGRATION_GUIDE.md) | How Anna Apps work and the decisions made for AI Notes |
 | [ANNA_INTEGRATION_AUDIT.md](ANNA_INTEGRATION_AUDIT.md) | Audit of this codebase before the integration |
-| [ANNA_INTEGRATION_TEST_REPORT.md](ANNA_INTEGRATION_TEST_REPORT.md) | What was tested, what passed, what is still open |
+| [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md) | Final independent audit: problems found, severity, what was fixed |
+| [FINAL_QA_TEST_REPORT.md](FINAL_QA_TEST_REPORT.md) | Final test results (PASS / FAIL / NOT TESTED / BLOCKED) with evidence |
+| [ANNA_FOUNDING_BUILDER_READINESS.md](ANNA_FOUNDING_BUILDER_READINESS.md) | Founding Builder Program rules and what this app still needs |
+| [PRIVACY.md](PRIVACY.md) | Privacy policy of the Anna app (draft until the owner approves it) |
+| [ANNA_INTEGRATION_TEST_REPORT.md](ANNA_INTEGRATION_TEST_REPORT.md) | Earlier, dated integration test record (superseded) |
 
 Quick start (Node.js 22+):
 
@@ -112,7 +116,8 @@ cd anna-app
 npm install
 npm test          # unit tests with Anna's official test harness
 npm run validate  # manifest + bundle checks
-npm run dev       # local Anna harness at http://localhost:5180 (mock AI)
+npm run dev       # local Anna harness at http://localhost:5180 (mock AI, Summarise)
+# other mock answers: npm run dev:organise | dev:study | dev:translate
 ```
 
 Screenshots (real Anna AI): [`anna-app/screenshots/`](anna-app/screenshots/).

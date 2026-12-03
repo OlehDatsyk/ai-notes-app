@@ -125,8 +125,20 @@ function noteById(id) {
 function selectedNotes() {
   return state.notes.filter((n) => state.selected.has(n.id));
 }
+const HOST_ERROR_MESSAGES = {
+  invalid_token: "Your Anna session expired. Close and reopen AI Notes, then try again.",
+  rate_limited: "Anna is busy with too many requests from this window. Wait a moment and try again.",
+  transport: "AI Notes could not reach Anna. Check your connection and try again.",
+  value_too_large: "This note is too large to store in Anna. Shorten it or split it into two notes.",
+  quota_exceeded: "Your Anna storage is full. Delete notes you no longer need (Trash → Delete forever) and try again.",
+  permission_denied: "Anna did not allow this action. Close and reopen AI Notes, then try again.",
+};
+
 function errorMessage(err) {
   if (err instanceof AIError || err instanceof StoreError) return err.message;
+  const known = HOST_ERROR_MESSAGES[String(err?.code || "").toLowerCase()];
+  if (known) return known;
+  if (/failed to fetch|network|offline/i.test(err?.message || "")) return HOST_ERROR_MESSAGES.transport;
   return err?.message ? `Something went wrong: ${err.message}` : "Something went wrong.";
 }
 
@@ -1040,6 +1052,10 @@ async function addExamples() {
 
 // ------------------------------------------------------------------ events
 function wireEvents() {
+  // Every new screen in the side panel (editor, review, history, saved…)
+  // starts at the top; otherwise it opens at the previous screen's scroll
+  // position and hides its heading and back button.
+  new MutationObserver(() => { els.side.scrollTop = 0; }).observe(els.side, { childList: true });
   els.search.addEventListener("input", debounce(renderList, 150));
   els.folderFilter.addEventListener("change", renderList);
   els.newNote.addEventListener("click", async () => { if (await guardDirty()) renderEditor(null); });

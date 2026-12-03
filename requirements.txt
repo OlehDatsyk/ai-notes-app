@@ -1,7 +1,7 @@
 # ---- Core Framework ----
-fastapi==0.115.6
+fastapi==0.165.0
 uvicorn[standard]==0.34.0
-starlette==0.41.3
+starlette==1.10.0
 
 # ---- Database ----
 SQLAlchemy==2.0.36
@@ -9,22 +9,22 @@ alembic==1.14.0
 psycopg2-binary==2.9.10
 
 # ---- Validation / Settings ----
-pydantic==2.10.4
+pydantic==2.14.4
 pydantic-settings==2.7.1
 
 # ---- AI ----
 openai==1.58.1
 
 # ---- Utilities ----
-python-dotenv==1.0.1
-python-multipart==0.0.20
-Jinja2==3.1.5
+python-dotenv==1.2.4
+python-multipart==0.0.34
+Jinja2==3.1.6
 slowapi==0.1.9
 
 # ---- Testing ----
-pytest==8.3.4
-pytest-asyncio==0.25.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
 httpx==0.28.1
 
 # ---- Dev ----
-black==24.10.0
+black==26.10.1

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACTIONS, AI_LIMITS, AIError, cleanLanguage, digestToMarkdown, runAction, studyToMarkdown, validateSelection,
+  ACTIONS, AI_LIMITS, AIError, cleanLanguage, digestToMarkdown, mapHostError, runAction, studyToMarkdown, validateSelection,
 } from "../bundle/ai.js";
 import { hostError, mountWithAps, prompts, reply } from "./helpers.js";
 
@@ -244,5 +244,40 @@ describe("runAction: translation (translate_notes)", () => {
     expect(cleanLanguage("українська")).toBe("українська");
     expect(cleanLanguage('"; drop')).toBe("drop");
     expect(cleanLanguage("a".repeat(60))).toHaveLength(40);
+  });
+});
+
+describe("mapHostError (hosted Anna and local harness error codes)", () => {
+  const cases = [
+    ["APP_QUOTA_EXCEEDED", /quota is not enough/],
+    ["quota_exceeded", /quota is not enough/],
+    ["APP_NOT_GRANTED", /not allowed to use AI/],
+    ["APP_PROVIDER_ERROR", /model service had a problem/],
+    ["APP_INVALID_REQUEST", /rejected the AI request/],
+    ["rate_limited", /too many requests/],
+    ["invalid_token", /session expired/],
+    ["transport", /could not reach Anna/],
+  ];
+  for (const [code, pattern] of cases) {
+    it(`explains ${code} and keeps the code`, () => {
+      const err = mapHostError(hostError(code));
+      expect(err).toBeInstanceOf(AIError);
+      expect(err.code).toBe(code);
+      expect(err.message).toMatch(pattern);
+      expect(err.message).toMatch(/Nothing was changed/);
+    });
+  }
+  it("recognises timeouts and network failures without a code", () => {
+    expect(mapHostError(new Error("Request timed out after 90000ms")).code).toBe("timeout");
+    expect(mapHostError(new TypeError("Failed to fetch")).message).toMatch(/could not reach Anna/);
+  });
+  it("surfaces a hosted quota error from a real llm.complete call", async () => {
+    const { llm } = await withLlm(() => { throw hostError("APP_QUOTA_EXCEEDED"); });
+    const err = await expectAIError(runAction(llm, ACTIONS.DIGEST, NOTES, prompts), "APP_QUOTA_EXCEEDED");
+    expect(err.message).toMatch(/quota/);
+  });
+  it("keeps translation within Anna's default per-call output cap", () => {
+    expect(AI_LIMITS.maxTokens.translate_notes).toBeLessThanOrEqual(4096);
+    for (const v of Object.values(AI_LIMITS.maxTokens)) expect(v).toBeLessThanOrEqual(4096);
   });
 });

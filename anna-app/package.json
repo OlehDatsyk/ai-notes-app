@@ -15,6 +15,6 @@
   },
   "devDependencies": {
     "@anna-ai/cli": "0.1.71",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   }
 }

@@ -349,3 +349,11 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 label.check-label:has(input[type="radio"]) { align-items: flex-start; }
 label.check-label input[type="radio"] { margin-top: 3px; }
 @media (max-width: 760px) { input[type="radio"] { width: 20px; height: 20px; } }
+
+/* Short windows (Anna's dashboard can open the app at ~560 px tall): keep the
+   selection bar to one line of text plus the buttons, so the note list stays
+   usable while notes are selected. */
+@media (max-height: 640px) {
+  .selection-bar { padding: 6px 12px; gap: 6px 10px; }
+  .selection-info br, .selection-info .muted { display: none; }
+}

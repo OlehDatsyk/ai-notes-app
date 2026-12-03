@@ -94,7 +94,15 @@ Key rules from the docs that shaped it:
   `conversation`, local-device `agent.tools`, cross-app `storage.scopes`).
   AI Notes declares none of them, so its Store page shows no extra
   capability warnings.
-* `required_executas` may be empty for `schema ≥ 2` bundle-only apps.
+* `required_executas: []` (bundle-only app, no Executa). The docs do not
+  say this directly: the bundling page's older checklist (schema 1) asks for
+  at least one entry, and the Console's Executas tab shows "At least one
+  required Executa is needed before publishing." In practice, the manifest
+  validates (`anna-app validate --strict` and Console **Validate** both return
+  valid), the submit-review precheck accepted version 1.0.0, and Anna staff
+  confirmed on the forum (topic 351, 28 Sep 2026) that bundle-only apps whose
+  core task calls `llm.complete` can count as Qualified App Runs. Whether
+  **Publish** accepts zero Executas can only be confirmed after approval.
 * View sizes: `min_size.h ≤ 600`, `min_size.w ≤ 1024` recommended.
 * `external_origins: []` — the bundle makes no network calls outside Anna.
 * `ui.form_factors` is omitted, so it defaults to `["desktop"]`. The layout
@@ -141,6 +149,21 @@ Methods used by AI Notes (all ✅ implemented per the Host API table):
 | `anna.llm.complete({messages, maxTokens})` | Summaries, organisation suggestions, study materials and translations |
 | `anna.window.set_title({title})` | Window title |
 | `anna.theme`, `anna.onThemeChange(cb)` | Follow Anna's light/dark theme (SDK ≥ 0.24) |
+
+LLM limits and errors (host-api-llm docs, checked 3 Dec 2026):
+
+* The docs give a default per-call output cap of **4096 tokens**
+  (`quota_caps.max_tokens_per_call`); larger `maxTokens` values are clamped
+  silently, and the quota pre-check reserves the full `maxTokens`. AI Notes
+  asks for at most 4096 (summary 1500, organisation 2000, study 2500,
+  translation 4096) and limits a translation request to 6,000 characters so
+  the answer fits.
+* Hosted errors arrive with upper-case codes: `APP_QUOTA_EXCEEDED`,
+  `APP_NOT_GRANTED`, `APP_PROVIDER_ERROR`, `APP_INVALID_REQUEST`. The local
+  harness and SDK use lower-case codes (`quota_exceeded`, `rate_limited`,
+  `invalid_token`, …). `ai.js` `mapHostError` maps both to plain messages.
+* `stopReason: "maxTokens"` means the answer was cut off; AI Notes then
+  refuses to show a partial result and asks for fewer notes.
 
 Constraints respected:
 

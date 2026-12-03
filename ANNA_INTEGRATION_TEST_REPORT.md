@@ -1,5 +1,10 @@
 # AI Notes on Anna: integration test report
 
+> **Superseded.** This is the dated record of the integration tests on
+> 2–3 December 2026. The final audit and test results are in
+> [FINAL_QA_TEST_REPORT.md](FINAL_QA_TEST_REPORT.md) and
+> [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md).
+
 Test date: 2 December 2026; study materials and translation added and tested
 on 3 December 2026. Tested on Windows 11 with Node 24.20, Python 3.12,
 `@anna-ai/cli` 0.1.71 and its local runtime `anna-app-runtime-local` 0.2.0a41.

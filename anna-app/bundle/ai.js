@@ -23,11 +23,14 @@ export const ACTIONS = Object.freeze({
 export const AI_LIMITS = Object.freeze({
   maxNotes: 20,
   maxInputChars: 40000,
-  // A translation is about as long as its input, so keep the input small
-  // enough for the answer to fit in maxTokens.
-  maxTranslateChars: 12000,
+  // A translation is about as long as its input, so the input must stay small
+  // enough for the answer to fit in its token budget. Anna's docs give 4096
+  // output tokens as the default per-call cap (larger requests are clamped),
+  // and the quota pre-check reserves the full maxTokens, so translate asks
+  // for 4096 and accepts about 6,000 characters (~1,000 words) per request.
+  maxTranslateChars: 6000,
   timeoutMs: 90000,
-  maxTokens: { notes_digest: 1500, organize_notes: 2000, study_pack: 2500, translate_notes: 6000 },
+  maxTokens: { notes_digest: 1500, organize_notes: 2000, study_pack: 2500, translate_notes: 4096 },
 });
 
 /** Clean a user-typed target language: letters, spaces and ()- only, max 40 chars. */
@@ -240,19 +243,50 @@ function normalizeTranslate(data, refs) {
   return { translations };
 }
 
-function mapHostError(err) {
-  const code = err?.code || "";
+/**
+ * Turn a host error into a message a user can act on. Hosted Anna reports
+ * LLM errors with upper-case codes (APP_QUOTA_EXCEEDED, APP_NOT_GRANTED,
+ * APP_PROVIDER_ERROR, APP_INVALID_REQUEST; host-api-llm docs), the local
+ * harness and the SDK with lower-case ones (quota_exceeded, rate_limited,
+ * invalid_token, …), so both spellings are matched.
+ */
+export function mapHostError(err) {
   if (err instanceof AIError) return err;
-  if (code === "quota_exceeded" || code === "rate_limited") {
-    return new AIError("Your Anna AI quota is used up for now. Try again later.", code);
+  const code = String(err?.code || "");
+  const key = code.toUpperCase().replace(/^APP_/, "");
+  const message = String(err?.message || "");
+  const make = (text) => new AIError(text, code || "ai_error");
+  switch (key) {
+    case "QUOTA_EXCEEDED":
+      // The pre-check reserves the worst case, so a smaller request can still fit.
+      return make("Your Anna AI quota is not enough for this request right now. Nothing was changed. Try fewer notes, or try again later.");
+    case "RATE_LIMITED":
+      return make("Anna is busy with too many requests from this window. Nothing was changed. Wait a moment and try again.");
+    case "NOT_GRANTED":
+      return make("AI Notes is not allowed to use AI on this account (the app may be disabled or not installed). Nothing was changed. Reinstall or re-enable AI Notes in Anna, then try again.");
+    case "LLM_DISABLED":
+    case "NOT_IMPLEMENTED":
+      return make("AI is not available in this environment. Nothing was changed.");
+    case "PROVIDER_ERROR":
+      return make("The AI model service had a problem. Nothing was changed. Try again in a moment.");
+    case "INVALID_REQUEST":
+    case "INVALID_ARG":
+      return make("Anna rejected the AI request. Nothing was changed. Try fewer or shorter notes.");
+    case "INVALID_TOKEN":
+      return make("Your Anna session expired. Nothing was changed. Close and reopen AI Notes, then try again.");
+    case "TRANSPORT":
+    case "AGENT_UNAVAILABLE":
+      return make("AI Notes could not reach Anna. Nothing was changed. Check your connection and try again.");
+    default:
+      break;
   }
-  if (code === "llm_disabled" || code === "not_implemented") {
-    return new AIError("AI is not available in this environment.", code);
+  if (/timed out|timeout/i.test(message)) {
+    return new AIError("The AI took too long to answer. Nothing was changed. Try again with fewer notes.", "timeout");
   }
-  if (/timed out/i.test(err?.message || "")) {
-    return new AIError("The AI took too long to answer. Nothing was changed — try again with fewer notes.", "timeout");
+  if (/failed to fetch|network|offline/i.test(message)) {
+    return new AIError("AI Notes could not reach Anna. Nothing was changed. Check your connection and try again.", code || "network");
   }
-  return new AIError(`The AI request failed${code ? ` (${code})` : ""}. Nothing was changed — try again.`, code || "ai_error");
+  return new AIError(`The AI request failed${code ? ` (${code})` : ""}. Nothing was changed. Try again.`, code || "ai_error");
 }
 
 /**
