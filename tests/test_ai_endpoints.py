@@ -10,7 +10,9 @@ behavior) rather than making real calls to OpenAI.
 def test_ai_generate_without_api_key_returns_503(client):
     res = client.post("/api/ai/generate", json={"action": "summarize", "text": "Some note content to summarize."})
     assert res.status_code == 503
-    assert "OPENAI_API_KEY" in res.json()["detail"]
+    # Visitors see a plain message; the startup log tells the operator which
+    # setting to add, so server configuration is not exposed in the API.
+    assert res.json()["detail"] == "AI features are turned off on this server."
 
 
 def test_ai_translate_requires_target_language(client):

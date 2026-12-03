@@ -66,7 +66,7 @@
   function renderFolders() {
     els.folderList.innerHTML = state.folders.map((f) => `
       <div class="folder-item ${state.folderId === f.id ? "active" : ""}" data-folder-id="${f.id}">
-        <span class="folder-dot" style="background:${f.color}"></span>
+        <span class="folder-dot" style="background:${safeColor(f.color)}"></span>
         <span class="folder-name">${escapeHtml(f.name)}</span>
         <span class="folder-count">${f.note_count}</span>
         <button class="icon-btn small folder-delete" data-delete-folder="${f.id}" title="Delete folder">✕</button>
@@ -93,6 +93,7 @@
           Toast.success("Folder deleted");
           if (state.folderId === btn.dataset.deleteFolder) state.folderId = null;
           await loadSidebarData();
+          setActiveNav();
           loadNotes();
         } catch (err) {
           Toast.error(err.message);
@@ -246,6 +247,7 @@
       const [by, order] = els.sortSelect.value.split(":");
       state.sortBy = by;
       state.sortOrder = order;
+      state.page = 1;
       loadNotes();
     });
   }
@@ -273,10 +275,16 @@
       input.focus();
     });
     document.getElementById("folderModalCancel").addEventListener("click", () => { backdrop.hidden = true; });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !backdrop.hidden) backdrop.hidden = true;
+    });
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.hidden = true; });
-    document.getElementById("folderModalCreate").addEventListener("click", async () => {
+    const createBtn = document.getElementById("folderModalCreate");
+    createBtn.addEventListener("click", async () => {
       const name = input.value.trim();
-      if (!name) return;
+      if (!name) { input.focus(); return; }
+      if (createBtn.disabled) return; // a double click must not create twice
+      createBtn.disabled = true;
       try {
         await API.createFolder({ name });
         backdrop.hidden = true;
@@ -284,10 +292,12 @@
         await loadSidebarData();
       } catch (err) {
         Toast.error(err.message);
+      } finally {
+        createBtn.disabled = false;
       }
     });
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") document.getElementById("folderModalCreate").click();
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("folderModalCreate").click(); }
     });
   }
 
@@ -301,7 +311,9 @@
     document.addEventListener("keydown", (e) => {
       const isMeta = e.metaKey || e.ctrlKey;
       if (isMeta && e.key.toLowerCase() === "n") { e.preventDefault(); createAndOpenNote(); }
-      if (e.key === "/" && document.activeElement !== els.searchInput) {
+      // "/" jumps to search, but never while typing in a field (it used to
+      // swallow "/" in the folder-name box and move focus away).
+      if (e.key === "/" && !isTypingTarget(document.activeElement)) {
         e.preventDefault();
         els.searchInput.focus();
       }

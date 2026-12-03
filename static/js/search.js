@@ -41,6 +41,7 @@ const API = {
   createNote(payload) { return this.post("/notes", payload); },
   updateNote(id, payload) { return this.put(`/notes/${id}`, payload); },
   deleteNote(id) { return this.del(`/notes/${id}`); },
+  deleteNoteForever(id) { return this.del(`/notes/${id}/permanent`); },
   duplicateNote(id) { return this.post(`/notes/${id}/duplicate`); },
   archiveNote(id) { return this.post(`/notes/${id}/archive`); },
   restoreNote(id) { return this.post(`/notes/${id}/restore`); },
@@ -74,7 +75,14 @@ const API = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok || !res.body) throw new Error("Streaming request failed");
+      if (!res.ok || !res.body) {
+        let detail = "Streaming request failed";
+        try {
+          const body = await res.json();
+          if (typeof body.detail === "string") detail = body.detail;
+        } catch (_) { /* not JSON */ }
+        throw new Error(detail);
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -113,10 +121,26 @@ const Toast = {
   error(msg) { this.show(msg, "error"); },
 };
 
+// Safe for both element text and attribute values (quotes are escaped too,
+// so a tag like `x" onmouseover="…` cannot break out of data-* attributes).
 function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str ?? "";
-  return div.innerHTML;
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Only plain CSS colours (#rgb, #rrggbb, #rrggbbaa) are used in style attributes.
+function safeColor(value, fallback = "#6366f1") {
+  return /^#[0-9a-fA-F]{3,8}$/.test(value || "") ? value : fallback;
+}
+
+// True while the user is typing in a field, so page shortcuts must not
+// steal the key.
+function isTypingTarget(el) {
+  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 }
 
 function debounce(fn, delay) {
@@ -155,7 +179,12 @@ function renderMarkdown(src) {
   html = html.replace(/^> (.*)$/gm, "<blockquote>$1</blockquote>");
   html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // Links: only http(s) and mailto become anchors; anything else (for
+  // example javascript:) stays as plain text.
+  html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, url) =>
+    /^(https?:\/\/|mailto:)/i.test(url)
+      ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : match);
   html = html.replace(/^\s*[-*] (.*)$/gm, "<li>$1</li>");
   html = html.replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`);
   html = html.split(/\n{2,}/).map((block) => {

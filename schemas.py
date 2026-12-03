@@ -38,13 +38,18 @@ class SortOrder(str, Enum):
 # ---------------------------------------------------------------------------
 # Tag
 # ---------------------------------------------------------------------------
+# Colours are written into style attributes in the UI, so new values must be
+# plain hex colours. Read models stay lenient so older rows still load.
+HEX_COLOR = r"^#[0-9a-fA-F]{3,8}$"
+
+
 class TagBase(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     color: str = Field(default="#8b5cf6", max_length=20)
 
 
 class TagCreate(TagBase):
-    pass
+    color: str = Field(default="#8b5cf6", pattern=HEX_COLOR)
 
 
 class TagRead(TagBase):
@@ -64,12 +69,12 @@ class FolderBase(BaseModel):
 
 
 class FolderCreate(FolderBase):
-    pass
+    color: str = Field(default="#6366f1", pattern=HEX_COLOR)
 
 
 class FolderUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
-    color: Optional[str] = Field(default=None, max_length=20)
+    color: Optional[str] = Field(default=None, pattern=HEX_COLOR)
     icon: Optional[str] = Field(default=None, max_length=50)
     position: Optional[int] = None
 

@@ -229,8 +229,35 @@
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Shown for archived and trashed notes */
+.status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.status-banner-actions { display: flex; gap: 8px; }
+.danger-text { color: var(--danger); }
+
 @media (max-width: 1080px) {
   .editor-body { grid-template-columns: 1fr; }
   .ai-panel { border-left: none; border-top: 1px solid var(--border); }
   .editor-column { padding: 24px; }
+}
+
+/* Phones: the top bar used to be wider than the screen (605px at 390px). */
+@media (max-width: 640px) {
+  .editor-topbar { height: auto; min-height: var(--topbar-height); flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; }
+  .editor-topbar-center { order: 3; flex-basis: 100%; min-width: 0; }
+  .editor-topbar-actions { margin-left: auto; gap: 0; }
+  #folderSelect { min-width: 0; max-width: 60%; }
+  .editor-column { padding: 16px; }
+  .title-input { font-size: 26px; min-width: 0; width: 100%; }
 }
