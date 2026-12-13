@@ -1,5 +1,11 @@
 # AI Notes App
 
+> **Live demo:** [ai-notes-app-ror5.onrender.com](https://ai-notes-app-ror5.onrender.com) · **Repository:** [OlehDatsyk/ai-notes-app](https://github.com/OlehDatsyk/ai-notes-app)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+>
+> The notes features work on the live demo; the AI writing assistant is switched off there until an OpenAI API key is configured.
+
 A modern, AI-powered notes application - a lightweight Notion/Apple Notes
 alternative with a built-in writing assistant. Built with **FastAPI**,
 **SQLAlchemy 2.x**, **Alembic**, and the **OpenAI Responses API**, on top of
