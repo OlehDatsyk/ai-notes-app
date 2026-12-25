@@ -20,6 +20,9 @@ ENV/
 .env.local
 *.env.backup
 
+# ---- Archives (project copies, exports) ----
+*.zip
+
 # ---- Logs ----
 logs/
 *.log

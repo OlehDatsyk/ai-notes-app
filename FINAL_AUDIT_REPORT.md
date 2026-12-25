@@ -45,7 +45,7 @@ No **Critical** problems were found.
 | 10 | New side-panel screens (review, confirm, saved) opened scrolled down, hiding the heading. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
 | 11 | In short windows (≤ 640 px high), the selection bar took too much space. | Anna bundle UX | Medium | **Fixed** (verified in hosted Anna) |
 | 12 | Generated files were tracked in git: `__pycache__/*.pyc`, `notes.db` (+ `-shm`, `-wal`), `logs/app.log`. | Repository | Low | **Fixed**: removed from the index (kept on disk); `.gitignore` now covers SQLite side files |
-| 13 | `ai-notes-app.zip` is tracked. It holds an old copy of the project, including `.pyc` files, a placeholder `.env` and an empty database. No real secret was found in it. | Repository | Low | **Open**: owner may delete it; not removed, to avoid deleting work without approval |
+| 13 | `ai-notes-app.zip` is tracked. It holds an old copy of the project, including `.pyc` files, a placeholder `.env` and an empty database. No real secret was found in it. | Repository | Low | **Fixed**: removed from the repository (it stays in Git history), and `*.zip` is now git-ignored |
 | 14 | The integration guide said `required_executas: []` was simply "allowed". That overstated what the docs say. | Docs | Low | **Fixed** (now explains the nuance and sources) |
 | 15 | No cover image in the listing. Optional. | Listing | Low | Open (optional) |
 | 16 | A stray empty draft app "anna-app" (id 1113) exists in the Console from early setup. | Console | Low | **Fixed**: archived on 3 Dec 2026 (reversible with `apps unarchive`) |
