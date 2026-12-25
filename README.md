@@ -722,7 +722,7 @@ deployments.
 ## Contributing
 
 1. Fork the repository and create a feature branch.
-2. Run the test suite before opening a PR: `pytest`.
+2. Run the test suite before opening a PR: `pytest` (and `npm test` in `anna-app/` if you changed the Anna app). CI runs both on every pull request.
 3. Follow the existing style: type hints, docstrings on modules/functions,
    and the repository/service layering described in
    [Architecture](#architecture).
